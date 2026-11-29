@@ -1,0 +1,28 @@
+{
+  "application_version": "1.0.3 Beta",
+  "installer_sha256": "6f6d72e2122de787fe546d98aa037ca248b17def705de70efc2da5f13b52f910",
+  "fresh_repeat_production": true,
+  "configuration_preserved": true,
+  "checked_files": {
+    "Licenses/README.md": "540c4a96aa69ad71b4bb427b8fa727b3d725af703df938cd1136c6effd710cdd",
+    "PC/ZZClock": "b0ab72855e3e1aa9e5a9cf072ff3f7e2892b70f4b2b7193f000ff26381edf4d0",
+    "PC/ZZDosBox": "99e48245e3ac043d7a1c78d424cc918740de5b05eaa4c636ad39b9297f1020a6",
+    "PC/ZZDosBox-Adaptive": "03d37d926e4e52987e8b79ead5368c54dab31d9fccf548dd54d842f4af269f94",
+    "PC/ZZDosBox-Compat": "3cb8fc3f65c9bdf41687bd492a1b082193e1cfc485bc057bf24a3fcd102d557c",
+    "PC/ZZDosBox-Expanded": "0f1c1c47e89e55f8d524b235a2e7db7cda3d0db243f5e21ffd1145743fa3581c",
+    "PC/ZZDosBox-Launcher": "6308771faf270195133405f4527209ec0a9c3ffdbd3d9985a1cf56c5caf39ca0",
+    "PC/ZZDosBox-Memory": "5f4ec2a7df3af7b296378af13daa8950f2ef04be9ebb3fb2a952ebf3e4dc1849",
+    "PC/ZZDosBox-Net": "c5d84a29a8a65e12db6a47d59fdb3e835a31cb79bc912866a8763770a43d0587",
+    "PC/ZZDosBox-Net-JIT": "40cf6897d2fd551cb92ddf025d4b4f8028735f7cae18dd26b2e8d2093b65a4e6",
+    "PC/ZZDosBox-OpenGL": "494b039357f50df9835806e65f6fef787b60133a9f2f9898e57ad03584c8f407",
+    "PC/ZZDosBox-Scanlines": "03d37d926e4e52987e8b79ead5368c54dab31d9fccf548dd54d842f4af269f94",
+    "PC/ZZDosBox-Windows": "3ea2dbefe8bce5213fad399df2cb4ea9b73768b1bc9990ed60f2cda98a193496",
+    "PC/ZZDosBox-Windows-Dynamic": "a3322b7563575ccf1eac2192efa2a237413e85939a7763ae2a7aeb7d5684e9be",
+    "PC/ZZDosCreate": "fef740ed643c04147dbfcb92a2306731f1de51b18ccaa620c6275e17ee00b670",
+    "PC/ZZDosDisk": "ab82722af6e07a1e639ff7fe364e6fc01286c2eb1c308b0a92fa8860a4afe302",
+    "README.md": "988c56086f22ab19f11c5a21649efa233e032844cf32cccf957ed01159d1458d",
+    "ZZInstall": "2127ae93221e546aed34432c8e7accce8bb212d2e5e734f77528254b6f15d2dc"
+  },
+  "initial_installer_sha256": "cd25c71dd2fa9641534f0bef0ff1937899e0f667ab3abbc5fa887aaeba69ba90",
+  "documentation_refresh": "Final package changes README documentation only; initial fresh/repeat checks retained; final production reinstall and installed-file hashes verified."
+}

@@ -1,5 +1,12 @@
 # ZZDosBox changelog
 
+## 1.0.3 Beta
+
+- Versioned Beta launcher and signed offline AmiPkg release; validated emulation players are retained byte-for-byte and identified separately.
+- Include current README, licence, credits, changelog and documented compatibility limits. Existing settings, games and saves are preserved.
+- Publish standard and with-demos installers. Continue the existing 1.0.x sequence without downgrading installed 1.0.2 packages.
+
+
 ## Unreleased documentation corrections
 
 - Reconcile current features and remaining work with release/validation records;

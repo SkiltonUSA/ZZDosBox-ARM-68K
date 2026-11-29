@@ -1,3 +1,14 @@
+## 1.0.3 Beta production release
+
+Versioned launcher and signed AmiPkg installed in the normal emulator drawer.
+Fresh/repeat/production installation, preserved settings, package/executable
+hashes and MUI open/close checks pass. Runtime players are retained byte-for-byte
+from v1.0.2-beta; their original embedded build IDs remain intact.
+[Release validation](validation/beta1/README.md). No new audio-listening,
+game-compatibility or performance claim. Firmware/startup/global AHI unchanged.
+
+Earlier entries are historical.
+
 # ZZDosBox development handoff
 
 ## Documentation and review backup — 15 October 2026

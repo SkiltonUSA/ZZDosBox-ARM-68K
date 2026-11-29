@@ -1,0 +1,21 @@
+{
+  "ZZDosBox-1.0.3-beta-demos-amipkg.lha": {
+    "native_signature_and_tamper_rejection": true,
+    "recipes_preserved": true,
+    "retained_executables": 15,
+    "component_member_counts": {
+      "zzdosbox": 46,
+      "zzdosbox-demos": 92
+    },
+    "sha256": "42e1370baef9f54f938ff81873c4155d8a81fb2bdf79fd6ee57a422b590f5a71"
+  },
+  "ZZDosBox-1.0.3-beta-standard-amipkg.lha": {
+    "native_signature_and_tamper_rejection": true,
+    "recipes_preserved": true,
+    "retained_executables": 15,
+    "component_member_counts": {
+      "zzdosbox": 46
+    },
+    "sha256": "6f6d72e2122de787fe546d98aa037ca248b17def705de70efc2da5f13b52f910"
+  }
+}

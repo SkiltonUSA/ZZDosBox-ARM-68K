@@ -1,5 +1,11 @@
 # ZZDosBox changelog
 
+## 1.0.3 Beta
+
+- Refresh the launcher and signed standard/demo installers; keep the validated runtime players unchanged.
+- Update README, licence, credits and package identities. Existing settings and saves remain intact.
+
+
 ## 1.0.2 Beta
 
 - Integrate calibrated 666.7/800 MHz presentation/FPS timing in Compatibility,
