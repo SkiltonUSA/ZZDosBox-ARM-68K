@@ -44,6 +44,10 @@ if a.installer:
  assert version.encode() in data, 'Installed launcher has stale version'
  assert record['release_tag'].encode() in payload[record['readme_member']], 'Installed README is stale'
  assert len(payload)==len({n.lower() for n in payload}), 'Case-insensitive duplicate path'
- assert sum(n.rsplit('/',1)[-1]==member.rsplit('/',1)[-1] for n in payload)==1, 'Duplicate launcher location'
+ assert sum(hashlib.sha256(b).hexdigest()==record['launcher_sha256'] for b in payload.values())==1, 'Duplicate launcher location'
+ if member=='Core/ZZDosBox':
+  allowed={'ZZDosBox','ZZDosBox.info','readme.txt','licence.txt'}
+  assert all(n[5:] in allowed for n in payload if n.startswith('Core/') and '/' not in n[5:]), 'Unexpected top-level application file'
+  assert not any(n.startswith('Core/PC/') for n in payload), 'Legacy PC drawer in package'
  print('PASS installer entry point:',member)
 print('PASS release docs: version, download, feature guide, checklist'+(' and launcher hash' if a.launcher else ''))

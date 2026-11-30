@@ -1,19 +1,19 @@
 /* Read-only screenshot driver: scratch profiles only, no saves or ARM launches.
  * Gallery.page selects a page; Gallery.ready acknowledges completed layout.
- * 12/13 show the 60000/100000 CPU choices. 99 closes the gallery. */
+ * 20/21 show the 60000/100000 CPU choices. 99 closes the gallery. */
 static int layout_probe(void){
  int last=-1;unsigned idle=0;ULONG signals;
  struct Window *native=(struct Window*)val(win,MUIA_Window_Window);
  SetWindowTitles(native,(STRPTR)"ZZDosBox",(STRPTR)-1);
- ChangeWindowBox(native,native->LeftEdge,native->TopEdge,940,580);layout_pump();
+ ChangeWindowBox(native,native->LeftEdge,native->TopEdge,ui_layout.width,ui_layout.height);layout_pump();
  while(idle++<6000){
   int page=-1;FILE*f=fopen("PROGDIR:Gallery.page","r");
   if(f){if(fscanf(f,"%d",&page)!=1)page=-1;fclose(f);}
   if(page==99)return 0;
-  if(page>=0&&page<14&&page!=last){
+  if(page>=0&&(page<PAGE_COUNT||page==20||page==21)&&page!=last){
    set(speed,MUIA_Cycle_Active,library.p[selected].speed);
-   if(page>=12)set(speed,MUIA_Cycle_Active,page==12?4:5);
-   navigation_show(page>=12?PAGE_CPU:(unsigned)page);
+   if(page>=20)set(speed,MUIA_Cycle_Active,page==20?4:5);
+   navigation_show(page>=20?PAGE_CPU:(unsigned)page);
    DoMethod(loglist,MUIM_List_Clear);loglines=0;note("ZZDosBox " ZZ_LAUNCHER_VERSION);note("Ready.");
    layout_pump();
    f=fopen("PROGDIR:Gallery.ready","w");if(!f)return 20;

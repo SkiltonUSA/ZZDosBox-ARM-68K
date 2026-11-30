@@ -1,11 +1,21 @@
-# ZZDosBox 1.0.3 Beta
+# ZZDosBox 1.0.4 Beta
 
-Application version: **1.0.3 Beta**. AmiPkg: **1.0.3-beta**.
+Application version: **1.0.4 Beta**. AmiPkg: **1.0.4-beta**.
 
-This release refreshes the launcher and installation package. Recorded emulation players and defaults are retained; no new performance gain or complete compatibility is claimed. Player build IDs and hashes are recorded in [package identities](installer-refresh-inputs.json).
+The launcher now shows one complete page at a time, with aligned controls,
+readable headings and compact buttons. The library sidebar no longer has an
+unnecessary scrollbar. Smaller windows retain scrolling where controls need it.
 
-Close the application before updating. Run Install and choose the application drawer. The signed offline installer checks dependencies and preserves existing settings, media and saves. It does not change firmware or automatically apply overclocking.
+Open **ZZDosBox** in the installation drawer. Settings are in **Config**,
+runtime binaries in **Runtime**, and logs in **Logs**. Only the application,
+README and licence have top-level file icons. See [directory layout and upgrade](installation-layout.md).
 
-Every component and installer includes `readme.txt`, `licence.txt` and `about.txt`. See the main README for requirements, supported features and setup links.
+Close ZZDosBox before installing. The upgrade preserves program profiles,
+saves and screenshots, and moves existing data within the same volume.
+Conflicting destination files stop migration; nothing is silently overwritten.
+The original library remains in Backup/Layout-v1.
 
-[Outstanding work and compatibility limits](remaining-work.md) · [Release process](release-process.md).
+The recorded emulation players are unchanged. Firmware and clock settings are
+not altered. Both standard and demo editions include README, licence and credits.
+
+[Validation](validation/launcher-1.0.4/README.md) · [Build identities](installer-refresh-inputs.json) · [Remaining work](remaining-work.md).

@@ -29,20 +29,19 @@ static int disk_open_drawer(const char*name){
 }
 #include "shared_ui.h"
 static Object* disk_image_page(void){return VGroup,
- Child,shared_page(),
- Child,HGroup,UI_PANEL("CD-ROM"),Child,disk_cd_settings=ui_button("CD-ROM settings..."),Child,label("Use a Workbench disc or ISO as D:"),End,
- Child,VGroup,UI_PANEL("Hard disk image"),
+ Child,ui_section("Hard disk image",VGroup,UI_CARD,
  Child,ColGroup(2),
-  Child,fieldlabel("Image"),Child,disk_choice=cycle(disk_names),
-  Child,fieldlabel("File"),Child,HGroup,Child,disk_path=str(DL_PATH),Child,disk_browse=ui_button("Browse..."),End,End,
- Child,HGroup,Child,disk_mount=ui_button("Mount"),Child,disk_open=ui_button("Open contents"),Child,disk_eject=ui_button("Eject"),Child,disk_files=ui_button("Show image files"),End,
+  Child,fieldlabel("Image"),Child,HGroup,Child,disk_choice=cycle(disk_names),Child,HSpace(0),End,
+  Child,fieldlabel("File"),Child,HGroup,Child,disk_path=str(DL_PATH),Child,disk_browse=ui_button("Browse..."),Child,HSpace(0),End,End,
+ Child,HGroup,Child,disk_mount=ui_button("Mount"),Child,disk_open=ui_button("Open contents"),Child,disk_eject=ui_button("Eject"),Child,disk_files=ui_button("Show image files"),Child,HSpace(0),End,
  Child,label(".IMG: raw disk sectors.  .VHD: container; convert to raw .IMG first.\nRenaming a .VHD file does not convert it."),
- End,
- Child,VGroup,UI_PANEL("New hard disk"),
-  Child,ColGroup(2),Child,fieldlabel("DOS"),Child,disk_os=cycle(exists(disk_paths[0])?disk_os_all:disk_os_builtin),
-  Child,fieldlabel("Size"),Child,HGroup,Child,disk_size=cycle(disk_sizes),Child,disk_create=ui_button("Create hard disk..."),End,End,
-  Child,label("Raw .IMG  |  Added to OS  |  DOSBox DOS 5 needs no install disks"),End,
- End;}
+ End),
+ Child,ui_section("New hard disk",VGroup,UI_CARD,
+  Child,ColGroup(2),Child,fieldlabel("DOS"),Child,HGroup,Child,disk_os=cycle(exists(disk_paths[0])?disk_os_all:disk_os_builtin),Child,HSpace(0),End,
+  Child,fieldlabel("Size"),Child,HGroup,Child,disk_size=cycle(disk_sizes),Child,HSpace(0),End,End,
+  Child,HGroup,Child,disk_create=ui_button("Create hard disk..."),Child,HSpace(0),End,
+  Child,label("Raw .IMG  |  Added to OS  |  DOSBox DOS 5 needs no install disks"),End),
+ Child,VSpace(0),End;}
 static void disk_ui_wire(void){
  shared_wire();
  notify(disk_cd_settings,MUIA_Pressed,FALSE,ID_CD_SETTINGS);

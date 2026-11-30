@@ -12,7 +12,7 @@ static ULONG ui_title_font(void){return style_title?(ULONG)style_title:(ULONG)MU
 static ULONG ui_code_font(void){return style_code?(ULONG)style_code:(ULONG)MUIV_Font_Fixed;}
 static void style_open(void){
  struct TextAttr normal={(STRPTR)"helvetica.font",13,FS_NORMAL,FPF_DISKFONT};
- struct TextAttr heading={(STRPTR)"helvetica.font",18,FSF_BOLD,FPF_DISKFONT};
+ struct TextAttr heading={(STRPTR)"helvetica.font",17,FSF_BOLD,FPF_DISKFONT};
  struct TextAttr code={(STRPTR)"courier.font",13,FS_NORMAL,FPF_DISKFONT};
  struct Screen *screen=LockPubScreen(NULL);
  ui_layout=ui_layout_for_screen(screen?screen->Width:640,screen?screen->Height:480,screen?screen->BarHeight:20);
@@ -38,9 +38,17 @@ static void style_close(void){
 }
 static Object *ui_button(const char *text){return TextObject,ButtonFrame,
  MUIA_Font,ui_font(),MUIA_InputMode,MUIV_InputMode_RelVerify,MUIA_Background,MUII_ButtonBack,
- MUIA_CycleChain,1,MUIA_InnerLeft,2,MUIA_InnerRight,2,MUIA_InnerTop,2,MUIA_InnerBottom,2,
+ MUIA_FixWidthTxt,(ULONG)text,MUIA_HorizWeight,0,
+ MUIA_CycleChain,1,MUIA_InnerLeft,6,MUIA_InnerRight,6,MUIA_InnerTop,2,MUIA_InnerBottom,2,
  MUIA_Text_PreParse,(ULONG)"\33c",MUIA_Text_Contents,(ULONG)text,End;}
 /* Shared rhythm keeps secondary tabs/forms visually consistent. */
 #define UI_LIGHT_BACKGROUND "2:rdddddddd,dddddddd,dddddddd"
 #define UI_PAGE MUIA_Group_Spacing,4,InnerSpacing(4,4)
 #define UI_PANEL(name) GroupFrameT(name),MUIA_Background,MUII_GroupBack,MUIA_Group_Spacing,4,InnerSpacing(4,4)
+
+#define UI_CARD GroupFrame,MUIA_Background,MUII_GroupBack,MUIA_Group_Spacing,5,InnerSpacing(6,6)
+static Object *ui_section(const char *title,Object *contents){
+ return VGroup,MUIA_Group_Spacing,3,MUIA_VertWeight,0,
+  Child,TextObject,MUIA_Font,ui_font(),MUIA_Text_PreParse,(ULONG)"\33b",MUIA_Text_Contents,(ULONG)title,End,
+  Child,contents,End;
+}

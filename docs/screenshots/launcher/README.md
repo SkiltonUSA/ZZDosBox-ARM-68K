@@ -1,27 +1,26 @@
-# Launcher 0.22.6-dev
+# Launcher 1.0.4 Beta
 
-Captured on the physical A4000TX / ZZ9000 on 19 October 2026.
-Images are cropped to the launcher window from full Workbench captures;
-no interface elements have been altered. Each main sidebar page is shown.
-No guest workload ran during capture.
+Captured directly from the launcher window on the physical A4000TX / ZZ9000.
+The gallery uses a scratch copy of the installed library; it does not save
+settings or start an emulator. CPU choices shown are illustrations, not benchmarks.
 
-The CPU examples show 60,000 and 100,000 selected for illustration. Neither
-high value was saved; the selected Duke profile remains at 10,000 cycles.
-Other settings shown are illustrative, not a benchmark specification.
-See the [Duke measurements](../../amiga-dosbox-duke-arm-optimisation.md)
-for measured settings, game-clock progress and audio limitations.
+The Library, DOS, CPU, Display, Sound, Disks, Developer, Compatibility, About
+and Settings pages fit the normal window without outer scrollbars. Network
+and Joystick retain vertical scrolling for their longer forms. Compact screens
+show scrollbars only where the form exceeds the available space.
 
-- [Load program](library.png)
-- [DOS terminal](terminal.png)
-- [CPU & memory — 10,000](cpu.png)
-- [CPU & memory — 60,000](cpu-60000.png)
-- [CPU & memory — 100,000](cpu-100000.png)
+- [Library](library.png)
+- [Terminal](terminal.png)
+- [Cpu](cpu.png)
+- [Cpu 60000](cpu-60000.png)
+- [Cpu 100000](cpu-100000.png)
 - [Display](display.png)
 - [Audio](audio.png)
 - [Network](network.png)
-- [I/O — COM1](io.png)
+- [Io](io.png)
 - [Joystick](joystick.png)
 - [Disks](disks.png)
 - [Developer](developer.png)
 - [Compatibility](compatibility.png)
 - [About](about.png)
+- [Settings](settings.png)

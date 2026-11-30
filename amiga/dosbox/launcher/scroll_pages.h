@@ -39,7 +39,7 @@ static int ui_scroll_pages(Object *pages){
   s->view=NewObject(viewport_class->mcc_Class,NULL,MUIA_Group_Child,children[i],MUIA_Background,MUII_WindowBack,MUIA_FillArea,TRUE,MUIA_Group_Spacing,0,InnerSpacing(0,0),TAG_DONE);
   s->bar[0]=PropObject,PropFrame,MUIA_Prop_Horiz,TRUE,MUIA_FixHeight,12,MUIA_ShowMe,FALSE,End;
   s->bar[1]=PropObject,PropFrame,MUIA_Prop_Horiz,FALSE,MUIA_FixWidth,12,MUIA_ShowMe,FALSE,End;
-  s->group=VGroup,MUIA_Background,MUII_WindowBack,MUIA_FillArea,TRUE,MUIA_Group_Spacing,2,InnerSpacing(0,0),Child,HGroup,MUIA_Group_Spacing,2,Child,s->view,Child,s->bar[1],End,Child,s->bar[0],End;
+  s->group=VGroup,MUIA_ShowMe,i==0,MUIA_Background,MUII_WindowBack,MUIA_FillArea,TRUE,MUIA_Group_Spacing,2,InnerSpacing(0,0),Child,HGroup,MUIA_Group_Spacing,2,Child,s->view,Child,s->bar[1],End,Child,s->bar[0],End;
   if(!s->group)return 0;
   DoMethod(s->bar[0],MUIM_Notify,MUIA_Prop_First,MUIV_EveryTime,s->view,3,MUIM_Set,MUIA_Virtgroup_Left,MUIV_TriggerValue);
   DoMethod(s->bar[1],MUIM_Notify,MUIA_Prop_First,MUIV_EveryTime,s->view,3,MUIM_Set,MUIA_Virtgroup_Top,MUIV_TriggerValue);
@@ -51,6 +51,8 @@ static int ui_scroll_pages(Object *pages){
 /* Native page selection retains edits and excludes inactive input gadgets.
  * Clear the entire viewport, including space outside a short form. */
 static void ui_page_select(unsigned page){
- set(main_pages,MUIA_Group_ActivePage,page);
+ DoMethod(main_pages,MUIM_Group_InitChange);
+ for(unsigned i=0;i<ui_scroll_count;i++)set(ui_scroll_objects[i].group,MUIA_ShowMe,i==page);
+ DoMethod(main_pages,MUIM_Group_ExitChange);
  MUI_Redraw(ui_scroll_objects[page].view,MADF_DRAWOBJECT);
 }

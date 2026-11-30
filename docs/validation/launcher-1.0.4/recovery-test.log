@@ -1,0 +1,14 @@
+[OK] (no output)
+Conflict [OK]
+Conflict: SD032G:Dev/DOSLayout/Conflict/Games/Library already exists. No files moved.
+RESULT=10
+save-sentinel
+player-sentinel
+[OK] (no output)
+Rollback [OK]
+SD032G:Dev/DOSLayout/Rollback/Shell/Games -> SD032G:Dev/DOSLayout/Rollback/Games/Library
+SD032G:Dev/DOSLayout/Rollback/PC/ZZDosBox -> SD032G:Dev/DOSLayout/Rollback/Runtime/ZZDosBox
+Move failed; restoring previous paths.
+RESULT=20
+save-sentinel
+player-sentinel

@@ -59,26 +59,26 @@ static void network_show(const struct dn_config*c){
  DoMethod(net_details,MUIM_List_Clear);set(net_status,MUIA_Text_Contents,(ULONG)"Idle - refresh for saved lease details.");
 }
 static Object *net_button(const char*text,unsigned id){Object*o=ui_button(text);set(o,MUIA_UserData,id);return o;}
-static Object *network_page(void){return VGroup,Child,RegisterGroup(net_tabs),MUIA_Font,ui_font(),
+static Object *network_page(void){return VGroup,Child,ui_pages(net_tabs,PageGroup,
  Child,VGroup,UI_PAGE,
  Child,HGroup,Child,net_enabled=CheckMark(FALSE),Child,label("Enable for this program (experimental)"),End,
- Child,HGroup,Child,fieldlabel("Protocol"),Child,net_protocol=cycle(net_protocols),End,
- Child,net_ipx_group=ColGroup(ui_compact?2:4),UI_PANEL("IPX relay"),Child,fieldlabel("IPX server IPv4"),Child,net_server=str(16),Child,fieldlabel("UDP port"),Child,net_port=str(6),End,
- Child,net_tcp_group=ColGroup(ui_compact?2:4),UI_PANEL("TCP/IP"),
- Child,fieldlabel("Addressing"),Child,net_mode=cycle(net_modes),Child,fieldlabel("Hostname"),Child,net_name=str(32),
+ Child,HGroup,Child,fieldlabel("Protocol"),Child,HGroup,Child,net_protocol=cycle(net_protocols),Child,HSpace(0),End,End,
+ Child,net_ipx_group=ui_section("IPX relay",ColGroup(2),UI_CARD,Child,fieldlabel("IPX server IPv4"),Child,net_server=str(16),Child,fieldlabel("UDP port"),Child,net_port=str(6),End),
+ Child,net_tcp_group=ui_section("TCP/IP",ColGroup(2),UI_CARD,
+ Child,fieldlabel("Addressing"),Child,HGroup,Child,net_mode=cycle(net_modes),Child,HSpace(0),End,Child,fieldlabel("Hostname"),Child,net_name=str(32),
  Child,fieldlabel("Manual IP"),Child,net_ip=str(16),Child,fieldlabel("Subnet mask"),Child,net_mask=str(16),
  Child,fieldlabel("NAT gateway"),Child,net_gateway=str(16),Child,fieldlabel("Upstream DNS"),Child,net_dns=str(16),
  Child,fieldlabel("MTU"),Child,net_mtu=str(5),Child,fieldlabel("DHCP retries"),Child,net_retries=str(3),
- Child,fieldlabel("Timeout (s)"),Child,net_timeout=str(3),Child,label(""),Child,net_button("Defaults",ID_NET_DEFAULT),End,
+ Child,fieldlabel("Timeout (s)"),Child,net_timeout=str(3),Child,label(""),Child,HGroup,Child,net_button("Defaults",ID_NET_DEFAULT),Child,HSpace(0),End,End),
  Child,label("Uses Roadshow. IPX requires a DOSBox IPXNET relay server."),
- Child,HGroup,Child,net_button("Open network terminal",ID_NET_CONNECT),Child,net_renew=net_button("Renew DHCP",ID_NET_RENEW),Child,net_release=net_button("Release saved lease",ID_NET_RELEASE),End,Child,VSpace(0),End,
+ Child,HGroup,Child,net_button("Open network terminal",ID_NET_CONNECT),Child,net_renew=net_button("Renew DHCP",ID_NET_RENEW),Child,net_release=net_button("Release saved lease",ID_NET_RELEASE),Child,HSpace(0),End,Child,VSpace(0),End,
  Child,VGroup,Child,net_nic_label=label("NE2000  |  I/O 0x300  |  IRQ 3  |  MAC 02:5A:5A:00:00:01"),
  Child,net_status=label("Idle"),Child,ListviewObject,MUIA_Listview_List,net_details=ListObject,MUIA_Font,ui_font(),ReadListFrame,MUIA_List_ConstructHook,MUIV_List_ConstructHook_String,MUIA_List_DestructHook,MUIV_List_DestructHook_String,End,End,
- Child,HGroup,Child,net_button("Refresh",ID_NET_REFRESH),Child,net_disconnect=net_button("Disconnect",ID_NET_DISCONNECT),End,End,
+ Child,HGroup,Child,net_button("Refresh",ID_NET_REFRESH),Child,net_disconnect=net_button("Disconnect",ID_NET_DISCONNECT),Child,HSpace(0),End,End,
  Child,VGroup,Child,ColGroup(2),Child,fieldlabel("Host / IPv4"),Child,net_target=str(64),End,
- Child,HGroup,Child,net_button("Ping",ID_NET_PING),Child,net_dns_button=net_button("DNS lookup",ID_NET_DNS),Child,net_button("Open log",ID_NET_LOG),End,
+ Child,HGroup,Child,net_button("Ping",ID_NET_PING),Child,net_dns_button=net_button("DNS lookup",ID_NET_DNS),Child,net_button("Open log",ID_NET_LOG),Child,HSpace(0),End,
  Child,label("Diagnostics run inside DOS. Close the terminal with F10."),Child,VSpace(0),End,
- End,
+ End),
  Child,HGroup,Child,HSpace(0),Child,net_button("Network guide",ID_NET_GUIDE),End,End;
 }
 static void network_init(void){struct dn_config c;dn_defaults(&c);network_show(&c);

@@ -27,23 +27,24 @@ static void serial_detect(void){
  set(serial_detection,MUIA_Text_Contents,(ULONG)(!usb?"USB: Poseidon not detected":!*serial_usb_name?"USB: Poseidon detected; no serial driver registered":serial_usb_name));
 }
 static Object *serial_page(void){Object *internal,*detect;Object *page=VGroup,UI_PAGE,
- Child,ColGroup(2),UI_PANEL("COM1"),
- Child,fieldlabel("Connection"),Child,serial_mode=cycle(serial_modes),
+ Child,ui_section("COM1",ColGroup(2),UI_CARD,
+ Child,fieldlabel("Connection"),Child,HGroup,Child,serial_mode=cycle(serial_modes),Child,HSpace(0),End,
  Child,fieldlabel("Server IPv4"),Child,serial_host=str(16),
- Child,fieldlabel("TCP port"),Child,serial_port=str(6),End,
- Child,VGroup,UI_PANEL("Physical serial - Experimental"),
- Child,HGroup,Child,internal=ui_button("Built-in"),Child,serial_usb=ui_button("USB (Experimental)"),Child,detect=ui_button("Detect USB"),End,
+ Child,fieldlabel("TCP port"),Child,serial_port=str(6),End),
+ Child,ui_section("Physical serial - Experimental",VGroup,UI_CARD,
+ Child,HGroup,Child,internal=ui_button("Built-in"),Child,serial_usb=ui_button("USB (Experimental)"),Child,detect=ui_button("Detect USB"),Child,HSpace(0),End,
  Child,ColGroup(2),Child,fieldlabel("Device / expansion"),Child,serial_device=str(64),
  Child,fieldlabel("Unit"),Child,serial_unit=str(4),
  Child,fieldlabel("Baud (0 = DOS controlled)"),Child,serial_baud=str(7),
- Child,fieldlabel("Data / parity / stop"),Child,HGroup,Child,serial_bits=cycle(serial_bit_names),Child,serial_parity=cycle(serial_parity_names),Child,serial_stop=cycle(serial_stop_names),End,
- Child,fieldlabel("Flow control"),Child,serial_flow=cycle(serial_flow_names),End,
- Child,serial_detection=label("USB: not checked"),End,
- Child,VGroup,UI_PANEL("Connection details"),
+ Child,fieldlabel("Data / parity / stop"),Child,HGroup,Child,serial_bits=cycle(serial_bit_names),Child,serial_parity=cycle(serial_parity_names),Child,serial_stop=cycle(serial_stop_names),Child,HSpace(0),End,
+ Child,fieldlabel("Flow control"),Child,HGroup,Child,serial_flow=cycle(serial_flow_names),Child,HSpace(0),End,End,
+ Child,serial_detection=label("USB: not checked"),End),
+ Child,ui_section("Connection details",VGroup,UI_CARD,
  Child,label("COM1: 3F8h / IRQ 4. Embedded DOS; NE2000 / IPX off."),
  Child,label("Physical mode passes modem AT commands to your device."),
- Child,label("RTS/DTR are driver-managed. Disable shared-port MIDI."),End,
+ Child,label("RTS/DTR are driver-managed. Disable shared-port MIDI."),End),
  Child,VSpace(0),End;
+ set(serial_bits,MUIA_FixWidth,60);set(serial_parity,MUIA_FixWidth,100);set(serial_stop,MUIA_FixWidth,60);
  set(internal,MUIA_UserData,ID_SERIAL_INTERNAL);set(serial_usb,MUIA_UserData,ID_SERIAL_USB);set(detect,MUIA_UserData,ID_SERIAL_DETECT);
  set(serial_device,MUIA_ShortHelp,(ULONG)"serial.device for built-in; enter the installed IOExtSer-compatible USB/expansion driver name. Unit selects its port.");
  set(serial_baud,MUIA_ShortHelp,(ULONG)"0 follows DOS UART baud and framing (7/8 bits). A nonzero baud fixes physical framing to the controls below. Driver limits apply.");

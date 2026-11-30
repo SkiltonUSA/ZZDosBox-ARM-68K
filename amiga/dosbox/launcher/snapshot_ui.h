@@ -16,7 +16,7 @@ static int snapshot_path(const struct dl_profile *p,char *out){
   do{c=*s++;if(c>='A'&&c<='Z')c+='a'-'A';a=(a^c)*16777619u;b=(b*33u)^c;}while(c);
  }
  a=(a^p->system)*16777619u;b=(b*33u)^p->system;
- snprintf(name,sizeof(name),"Snapshots/%08lx%08lx.ppm",(unsigned long)a,(unsigned long)b);strcpy(out,appdir);return AddPart(out,name,DL_PATH-4);
+ snprintf(name,sizeof(name),"Snapshots/%08lx%08lx.ppm",(unsigned long)a,(unsigned long)b);strcpy(out,organised?installroot:appdir);return AddPart(out,name,DL_PATH-4);
 }
 static void snapshot_refresh(void){
  char file[DL_PATH],line[64];FILE *f=NULL;unsigned w,h,x,y,next=0;UBYTE *row=NULL;

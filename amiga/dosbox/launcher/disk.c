@@ -18,6 +18,7 @@ int main(int argc,char **argv){
  readonly=!strcmp(argv[1],"mount-ro");mounting=readonly||!strcmp(argv[1],"mount");inspect=!strcmp(argv[1],"inspect");
  if(FindPort("Sixies.ARM.Debug.Owner")||FindPort("ZZDOS_DISK_CREATE")){puts("Close the ARM application first.");return 5;}
  if(!NameFromLock(GetProgramDir(),base,sizeof(base)))return 20;
+ if(!stricmp((const char*)FilePart(base),"Runtime"))*PathPart(base)=0;
  strcpy(tool,base);strcpy(mountfile,base);strcpy(image,base);
  if(!AddPart(tool,"Disks/DiskImageCtrl",sizeof(tool))||!AddPart(mountfile,custom?"Disks/Mounts/ZZIMAGE":"Disks/Mounts/DOSHD",sizeof(mountfile))||!AddPart(image,"Disks/DOS622.IMG",sizeof(image)))return 20;
  if(custom){if(strlen(argv[2])>=sizeof(image))return 20;strcpy(image,argv[2]);}

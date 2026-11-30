@@ -22,13 +22,13 @@ static ULONG joy_diagram_dispatch(struct IClass*cl __asm("a0"),Object*obj __asm(
  case MUIM_Cleanup:
   if(d->green>=0)ReleasePen(_screen(obj)->ViewPort.ColorMap,d->green);d->green=-1;break;
  case MUIM_AskMinMax:{struct MUIP_AskMinMax*m=(struct MUIP_AskMinMax*)msg;result=DoSuperMethodA(cl,obj,msg);
-  m->MinMaxInfo->MinWidth+=470;m->MinMaxInfo->DefWidth+=470;m->MinMaxInfo->MaxWidth=MUI_MAXMAX;
+  m->MinMaxInfo->MinWidth+=390;m->MinMaxInfo->DefWidth+=470;m->MinMaxInfo->MaxWidth=MUI_MAXMAX;
   m->MinMaxInfo->MinHeight+=166;m->MinMaxInfo->DefHeight+=166;m->MinMaxInfo->MaxHeight+=166;return result;}
- case MUIM_Draw:{unsigned i;struct RastPort*rp;LONG left,top;
+ case MUIM_Draw:{unsigned i;struct RastPort*rp;LONG left,top,canvas;
   result=DoSuperMethodA(cl,obj,msg);if(!(((struct MUIP_Draw*)msg)->flags&(MADF_DRAWOBJECT|MADF_DRAWUPDATE)))return result;
-  rp=_rp(obj);left=_mleft(obj)+(_mwidth(obj)-470)/2;top=_mtop(obj);
+  rp=_rp(obj);canvas=_mwidth(obj)<470?_mwidth(obj):470;left=_mleft(obj)+(_mwidth(obj)-canvas)/2;top=_mtop(obj);
   SetAPen(rp,_pens(obj)[MPEN_BACKGROUND]);RectFill(rp,_mleft(obj),top,_mright(obj),_mbottom(obj));
-  for(i=0;i<4+d->buttons;i++){LONG x=left+joy_positions[i][0]+35,y=top+joy_positions[i][1]+16,dy,rx=i<4?28:16,ry=i<4?18:16;
+  for(i=0;i<4+d->buttons;i++){LONG x=left+(joy_positions[i][0]+35)*canvas/470,y=top+joy_positions[i][1]+16,dy,rx=i<4?28:16,ry=i<4?18:16;
    int on=(d->state&joy_masks[i])!=0;const char*t=joy_names[i];LONG n=strlen(t);
    SetAPen(rp,on&&d->green>=0?d->green:_pens(obj)[MPEN_FILL]);
    for(dy=-ry;dy<=ry;dy++){LONG dx=rx;while(dx*dx*ry*ry+dy*dy*rx*rx>rx*rx*ry*ry)dx--;Move(rp,x-dx,y+dy);Draw(rp,x+dx,y+dy);}
@@ -77,18 +77,18 @@ static void joystick_controls(void){unsigned i,count=val(joy_count,MUIA_Cycle_Ac
 }
 static Object *joy_label(const char*s){Object*o=label(s);set(o,MUIA_Text_SetMax,FALSE);return o;}
 static Object *joystick_page(void){return VGroup,UI_PAGE,
- Child,VGroup,UI_PANEL("DOS gameport"),Child,ColGroup(2),
+ Child,ui_section("DOS gameport",VGroup,UI_CARD,Child,ColGroup(2),
  Child,fieldlabel("Enable for this program"),Child,check_cell(&joystick),
- Child,fieldlabel("Controller"),Child,joy_count=cycle(joy_counts),
+ Child,fieldlabel("Controller"),Child,HGroup,Child,joy_count=cycle(joy_counts),Child,HSpace(0),End,
  Child,fieldlabel("Input"),Child,joy_label("Amiga port 2 (joystick)"),
  Child,fieldlabel("Guest device"),Child,joy_label("Two axes / buttons 1-2 - I/O 201h"),End,
- Child,RectangleObject,MUIA_MinWidth,470,MUIA_FixHeight,0,End,End,
- Child,VGroup,UI_PANEL("Joystick and button test"),Child,VGroup,MUIA_Background,MUII_GroupBack,
+ Child,RectangleObject,MUIA_MinWidth,390,MUIA_FixHeight,0,End,End),
+ Child,ui_section("Joystick and button test",VGroup,UI_CARD,Child,VGroup,MUIA_Background,MUII_GroupBack,
  Child,joy_device=joy_label(""),Child,joy_diagram=NewObject(joy_diagram_class->mcc_Class,NULL,TAG_DONE),
- Child,joy_axes=joy_label("X: +0     Y: +0"),End,End,
- Child,ColGroup(4),UI_PANEL("Extra buttons - DOS keys"),
- Child,fieldlabel("3 / Green"),Child,joy_binding[0]=cycle(joy_key_names),
- Child,fieldlabel("4 / Yellow"),Child,joy_binding[1]=cycle(joy_key_names),
- Child,fieldlabel("5 / Forward"),Child,joy_binding[2]=cycle(joy_key_names),
- Child,fieldlabel("6 / Reverse"),Child,joy_binding[3]=cycle(joy_key_names),End,
+ Child,joy_axes=joy_label("X: +0     Y: +0"),End,End),
+ Child,ui_section("Extra buttons - DOS keys",ColGroup(ui_compact?2:4),UI_CARD,
+ Child,fieldlabel("3 / Green"),Child,HGroup,Child,joy_binding[0]=cycle(joy_key_names),Child,HSpace(0),End,
+ Child,fieldlabel("4 / Yellow"),Child,HGroup,Child,joy_binding[1]=cycle(joy_key_names),Child,HSpace(0),End,
+ Child,fieldlabel("5 / Forward"),Child,HGroup,Child,joy_binding[2]=cycle(joy_key_names),Child,HSpace(0),End,
+ Child,fieldlabel("6 / Reverse"),Child,HGroup,Child,joy_binding[3]=cycle(joy_key_names),Child,HSpace(0),End,End),
  Child,joy_label("Buttons 3-6 require a lowlevel-compatible gamepad / adapter."),Child,VSpace(0),End;}

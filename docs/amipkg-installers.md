@@ -1,12 +1,12 @@
 # AmiPkg installers
 
-[Download 1.0 Beta](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/tag/v1.0.0-beta). Both editions contain the same
+[Download 1.0.4 Beta](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/tag/v1.0.4-beta). Both editions contain the same
 launcher, emulator runtimes, utilities and compatibility database.
 
 | Edition | Size | Library | Audio requirement |
 | --- | --- | --- | --- |
-| Standard | 7.2 MB | Empty; add your own games and applications | AHI checked, but sound-off use is allowed |
-| With Demos | 23.7 MB | Corridor 7, Doom 1.9 shareware and King's Quest VII Demo, with tested profiles | AHI v4+, output drivers and accessible unit 0 |
+| Standard | See release assets | DOS prompt; add your own games and applications | AHI checked, but sound-off use is allowed |
+| With Demos | See release assets | Corridor 7, Doom 1.9 shareware and King's Quest VII Demo, with tested profiles | AHI v4+, output drivers and accessible unit 0 |
 
 With Demos is a complete installer; Standard is not needed first. King's Quest
 VII is a non-interactive promotional demo. Neither edition includes Microsoft
@@ -20,19 +20,21 @@ For an exact destination, open a Shell in the extracted installer drawer:
 Execute Install DEST "SD032G:Emulator/ZZDosBox"
 ```
 
-Open `PC/ZZDosBox-Launcher` in the destination after installation.
+Open `ZZDosBox` in the destination after installation.
 `C:lha` is required; Workbench launch also uses `C:IconX`.
 No network connection, Microsoft operating system or Mac is required.
 
-## Launcher update in 1.0 Beta
+## Launcher and folder layout
 
-Both editions include the tested 1.0 Beta launcher: library categories,
+Both editions include the 1.0.4 Beta launcher: library categories,
 compact settings tabs, an [i] About button and scrolling status history.
 Settings use the full content area, with clean page switching and scrollbars
-when needed. Both 640×480 and 1024×768 window budgets passed all twelve pages,
+when needed. Both 640×480 and 1024×768 window budgets passed all thirteen pages,
 scrolling and resize checks on the Amiga without changing Workbench resolution.
-Emulator runtimes and demo profiles/media are unchanged from 0.22.7 Beta.
-Run Install against the existing destination to upgrade.
+Emulator runtimes and demo media are retained from the recorded 1.0.3 package.
+Run Install against the existing destination to upgrade. Configuration is in
+`Config`, players in `Runtime`, and guides in `Docs`. Only the launcher, readme
+and licence are top-level files. See the [folder layout and migration guide](installation-layout.md).
 
 The Disks page adds shared USB/SD folders. DOS → CD-ROM selects mounted
 IDE/ATAPI, SCSI and USB data CDs. See the [shared-drive guide](amiga-dosbox-shared-drives.md).
@@ -63,10 +65,10 @@ Standard to With Demos adds the games; installing Standard later does not erase
 them. Existing profiles, `dosbox.conf`, saves and game configuration remain.
 
 AmiPkg owns the shipped executable/support files. The demo package owns immutable
-templates in `DemoDefaults`; missing playable files are seeded into `PC/Games`
+templates in `PackageManager/DemoDefaults`; missing playable files are seeded into `Games/Demos`
 without overwriting existing files. Demo profiles are merged into the library,
 without changing matching profiles. A pre-merge library is retained as
-`PC/Launcher.install-backup`. A malformed library is reported and preserved.
+`Config/Launcher.install-backup`. A malformed library is reported and preserved.
 Removal intentionally leaves user data and seeded games behind; the launcher's
 Delete action remains available for removing individual games.
 
@@ -119,3 +121,12 @@ files and signatures can ship; secret signing keys never do. Demo provenance and
 
 [Upstream AmiPkg](https://github.com/thomas-luebker/amipkg) ·
 [Recipe documentation](https://github.com/thomas-luebker/amiga-pkg/blob/main/PACKAGING.md)
+
+## Rebuilding the organised layout
+
+Build into an isolated directory with `scripts/build_dosbox_layout.py`.
+Then use `scripts/package_dosbox_layout.py --help` to refresh the signed standard
+and demo installers, retaining their recorded player binaries. Supply the base
+installer(s), build directory, output directory, LhA tool, signing tool and
+external signing key. The script verifies the base signature and hashes, records
+retained players, signs the new catalogue and checks every archive member.

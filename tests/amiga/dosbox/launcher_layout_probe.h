@@ -17,10 +17,19 @@ static int layout_probe(void){
  printf("LIMITS %d %d / %d %d\n",native->MinWidth,native->MinHeight,native->MaxWidth,native->MaxHeight);
  printf("LAYOUT screen budget %u x %u compact %d window %u x %u\n",ZZ_UI_TEST_WIDTH,ZZ_UI_TEST_HEIGHT,ui_compact,native->Width,native->Height);
  if(native->Width>ZZ_UI_TEST_WIDTH||native->Height>ZZ_UI_TEST_HEIGHT-20)errors++;
+ for(unsigned i=0;i<subpage_count;i++){
+  for(unsigned j=0;j<subpages[i].count;j++){
+   set(subpages[i].choice,MUIA_Cycle_Active,j);
+   if(val(subpages[i].pages,MUIA_Group_ActivePage)!=j)errors++;
+   set(subpages[i].pages,MUIA_Group_ActivePage,0);
+   if(val(subpages[i].choice,MUIA_Cycle_Active)!=0)errors++;
+  }
+ }
+ printf("SUBPAGES %u selectors: two-way selection checked\n",subpage_count);
  for(page=0;page<PAGE_COUNT;page++){
   navigation_show(page);layout_pump();virt=ui_scroll_objects[page].view;
-  if(val(main_pages,MUIA_Group_ActivePage)!=page)errors++;
-  if(page==PAGE_CPU&&_mright(cpu_model)<_mright(virt)-24)errors++;
+  for(unsigned i=0;i<PAGE_COUNT;i++)if(!!val(ui_scroll_objects[i].group,MUIA_ShowMe)!=(i==page))errors++;
+  if(page==PAGE_CPU&&_mwidth(cpu_model)>260)errors++;
   printf("PAGE %u %s viewport %ld x %ld content %lu x %lu\n",page,sections[page],(long)_mwidth(virt),(long)_mheight(virt),(unsigned long)val(virt,MUIA_Virtgroup_Width),(unsigned long)val(virt,MUIA_Virtgroup_Height));
   if(_mwidth(virt)<180||_mheight(virt)<100)errors++;
   SetAttrs(virt,MUIA_Virtgroup_Left,10000,MUIA_Virtgroup_Top,10000,TAG_DONE);layout_pump();

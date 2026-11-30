@@ -14,6 +14,10 @@ and its settings remain available when switching tabs.
 | Ports | Network, serial I/O and joystick settings/tester |
 | Disks | Boot images, creation and Workbench mounting/ejection |
 | Tools | Developer diagnostics, dosbox.conf and compatibility reports |
+| Settings | Optional ZZOverclock controls |
+
+Use the compact page selector inside DOS, Disks, Network and Developer for
+related controls and editors.
 
 The **[i]** icon opens About, credits and the changelog. **Save settings** stays
 beneath the library categories. Settings remain editable without switching
@@ -32,6 +36,9 @@ MUI 3.8 remains sufficient; no additional custom MUI classes are required.
 
 During a live network/developer session, navigation is held until the session
 ends; the existing Disconnect/Stop controls remain available.
+
+Configuration files live in `Config/`; player logs live in `Logs/`.
+[Installation drawer](installation-layout.md).
 
 The sections below retain the history of earlier navigation and layout work.
 
@@ -54,8 +61,7 @@ their program list. Use **Launch** to start the selected program.
 The keyboard handler is built into the launcher and uses AmigaOS's keymap.
 It adds no external MUI class or emulator runtime dependency.
 
-The ZZDosBox logo sits above the navigation column, embedded in the launcher
-so no separate artwork file is needed.
+The compact library column has no banner logo; the **[i]** icon opens About.
 
 ## About and version history
 

@@ -111,14 +111,14 @@ static Object *mem_button(const char *s,unsigned id){Object *o=ui_button(s);set(
 static Object *mem_list(Object **list){return ListviewObject,MUIA_Listview_List,*list=ListObject,InputListFrame,MUIA_Font,MUIV_Font_Fixed,MUIA_List_ConstructHook,MUIV_List_ConstructHook_String,MUIA_List_DestructHook,MUIV_List_DestructHook_String,End,End;}
 static Object *memory_page(void){
  return VGroup,
- Child,HGroup,Child,mem_button("Pause",ID_MEM_PAUSE),Child,mem_button("Resume",ID_MEM_RESUME),Child,mem_button("Stop",ID_MEM_STOP),End,
+ Child,HGroup,Child,mem_button("Pause",ID_MEM_PAUSE),Child,mem_button("Resume",ID_MEM_RESUME),Child,mem_button("Stop",ID_MEM_STOP),Child,HSpace(0),End,
  Child,mem_state=label("Guest physical RAM; video/ROM excluded."),
- Child,ColGroup(2),Child,fieldlabel("Address (hex)"),Child,mem_address=str(11),Child,fieldlabel("Value (decimal / 0x)"),Child,mem_value=str(16),Child,fieldlabel("Width"),Child,mem_width=cycle(mem_widths),End,
- Child,RegisterGroup(mem_tabs),MUIA_Font,ui_font(),
+ Child,ColGroup(2),Child,fieldlabel("Address (hex)"),Child,mem_address=str(11),Child,fieldlabel("Value (decimal / 0x)"),Child,mem_value=str(16),Child,fieldlabel("Width"),Child,HGroup,Child,mem_width=cycle(mem_widths),Child,HSpace(0),End,End,
+ Child,ui_pages(mem_tabs,PageGroup,
  Child,VGroup,Child,mem_list(&mem_hex),Child,HGroup,Child,mem_button("Refresh",ID_MEM_REFRESH),Child,mem_watch=CheckMark(FALSE),Child,label("Monitor"),Child,mem_button("Write",ID_MEM_WRITE),Child,mem_button("Undo",ID_MEM_UNDO),End,End,
- Child,VGroup,Child,ColGroup(2),Child,fieldlabel("Start (hex)"),Child,mem_start=str(11),Child,fieldlabel("Bytes (max 65536)"),Child,mem_length=str(11),Child,fieldlabel("Comparison"),Child,mem_compare=cycle(mem_conditions),End,
- Child,mem_list(&mem_matches),Child,HGroup,Child,mem_button("New scan",ID_MEM_SCAN),Child,mem_button("Refine",ID_MEM_REFINE),Child,mem_button("Previous",ID_MEM_PREV),Child,mem_button("Next",ID_MEM_NEXT),End,End,
- Child,VGroup,Child,mem_bits=cycle(mem_modes),Child,mem_list(&mem_asm),Child,mem_button("Disassemble",ID_MEM_DISASM),End,End,End;
+ Child,VGroup,Child,ColGroup(2),Child,fieldlabel("Start (hex)"),Child,mem_start=str(11),Child,fieldlabel("Bytes (max 65536)"),Child,mem_length=str(11),Child,fieldlabel("Comparison"),Child,HGroup,Child,mem_compare=cycle(mem_conditions),Child,HSpace(0),End,End,
+ Child,mem_list(&mem_matches),Child,HGroup,Child,mem_button("New scan",ID_MEM_SCAN),Child,mem_button("Refine",ID_MEM_REFINE),Child,mem_button("Previous",ID_MEM_PREV),Child,mem_button("Next",ID_MEM_NEXT),Child,HSpace(0),End,End,
+ Child,VGroup,Child,HGroup,Child,HGroup,Child,mem_bits=cycle(mem_modes),Child,HSpace(0),End,Child,HSpace(0),End,Child,mem_list(&mem_asm),Child,HGroup,Child,mem_button("Disassemble",ID_MEM_DISASM),Child,HSpace(0),End,End,End),End;
 }
 static void memory_ui_init(void){
  mem_replies=CreateMsgPort();mem_text(mem_address,0x10000);mem_text(mem_start,0x10000);

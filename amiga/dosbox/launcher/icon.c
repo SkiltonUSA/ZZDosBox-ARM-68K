@@ -20,10 +20,10 @@ int main(int argc,char **argv){
   if(!existing){d->do_StackSize=65536;d->do_CurrentX=d->do_CurrentY=NO_ICON_POSITION;}
   if(d->do_StackSize<65536)d->do_StackSize=65536;
   /* A new DiskObject avoids carrying an old ColorIcon image over the art. */
-  n=NewDiskObject(d->do_Type);
+  n=NewDiskObject(argc>2?WBPROJECT:WBTOOL);
   if(n){
    saved=*n;
-   n->do_DefaultTool=!existing&&argc>2?(STRPTR)"C:IconX":d->do_DefaultTool;
+   n->do_DefaultTool=argc>2?(STRPTR)"C:IconX":NULL;
    n->do_ToolTypes=d->do_ToolTypes;n->do_ToolWindow=d->do_ToolWindow;
    n->do_StackSize=d->do_StackSize;n->do_CurrentX=d->do_CurrentX;n->do_CurrentY=d->do_CurrentY;
    memset(&art,0,sizeof(art));art.Width=64;art.Height=64;art.Depth=2;

@@ -1,0 +1,110 @@
+Transferred 42054 bytes in 2.3s (18297 B/s), 42 chunks, CRC32 verified
+[OK]
+LhA Freeware Version 2.15 68040+
+Copyright (c) 1991-94 by Stefan Boberg.
+Copyright (c) 1998,1999 by Jim Cooper and David Tritscher.
+Copyright (c) 2004-2011 by Sven Ottemann.
+
+pExtracting from archive 'fixture.lha':
+
+ Extracting: (       0/       0)  Fixture2/
+       0
+
+ Extracting: (       0/      17)  Fixture2/LICENSE
+      17
+      17
+
+ Extracting: (       0/       0)  Fixture2/PC/
+       0
+
+ Extracting: (       0/       0)  Fixture2/PC/Applications/
+       0
+
+ Extracting: (       0/      15)  Fixture2/PC/Applications/APPS.IMG
+      15
+      15
+
+ Extracting: (       0/       0)  Fixture2/PC/Disks/
+       0
+
+ Extracting: (       0/      13)  Fixture2/PC/Disks/DOS622.IMG
+      13
+      13
+
+ Extracting: (       0/      12)  Fixture2/PC/LastRun.log
+      12
+      12
+
+ Extracting: (       0/   93338)  Fixture2/PC/Launcher.cfg
+   93338
+   93338
+
+ Extracting: (       0/       0)  Fixture2/PC/Windows311/
+       0
+
+ Extracting: (       0/      17)  Fixture2/PC/Windows311/WIN311.IMG
+      17
+      17
+
+ Extracting: (       0/      16)  Fixture2/PC/ZZDosBox
+      16
+      16
+
+ Extracting: (       0/      72)  Fixture2/PC/dosbox.conf
+      72
+      72
+
+ Extracting: (       0/       0)  Fixture2/Shell/
+       0
+
+ Extracting: (       0/       0)  Fixture2/Shell/Games/
+       0
+
+ Extracting: (       0/       0)  Fixture2/Shell/Games/KEEN6/
+       0
+
+ Extracting: (       0/      14)  Fixture2/Shell/Games/KEEN6/SAVE.DAT
+      14
+      14
+
+ Extracting: (       0/      17)  Fixture2/ZZDosBox
+      17
+      17
+
+ Extracting: (       0/   68356)  ZZOrganize
+   68356
+   68356
+
+19 files extracted, all files OK.
+
+Operation successful.
+p
+SD032G:Dev/DOSLayout/Fixture2/Shell/Games -> SD032G:Dev/DOSLayout/Fixture2/Games/Library
+SD032G:Dev/DOSLayout/Fixture2/PC/Applications -> SD032G:Dev/DOSLayout/Fixture2/Applications/DiskImages
+SD032G:Dev/DOSLayout/Fixture2/PC/Windows311 -> SD032G:Dev/DOSLayout/Fixture2/Applications/Windows311
+SD032G:Dev/DOSLayout/Fixture2/PC/Disks -> SD032G:Dev/DOSLayout/Fixture2/Disks
+SD032G:Dev/DOSLayout/Fixture2/PC/LastRun.log -> SD032G:Dev/DOSLayout/Fixture2/Logs/LastRun.log
+SD032G:Dev/DOSLayout/Fixture2/PC/Launcher.cfg -> SD032G:Dev/DOSLayout/Fixture2/Backup/Layout-v1/Launcher.cfg
+SD032G:Dev/DOSLayout/Fixture2/PC/ZZDosBox -> SD032G:Dev/DOSLayout/Fixture2/Runtime/ZZDosBox
+SD032G:Dev/DOSLayout/Fixture2/PC/dosbox.conf -> SD032G:Dev/DOSLayout/Fixture2/Backup/Layout-v1/dosbox.conf
+SD032G:Dev/DOSLayout/Fixture2/ZZDosBox -> SD032G:Dev/DOSLayout/Fixture2/Backup/Layout-v1/ZZDosBox
+SD032G:Dev/DOSLayout/Fixture2/LICENSE -> SD032G:Dev/DOSLayout/Fixture2/licence.txt
+CHECK=0
+[OK]
+SD032G:Dev/DOSLayout/Fixture2/Shell/Games -> SD032G:Dev/DOSLayout/Fixture2/Games/Library
+SD032G:Dev/DOSLayout/Fixture2/PC/Applications -> SD032G:Dev/DOSLayout/Fixture2/Applications/DiskImages
+SD032G:Dev/DOSLayout/Fixture2/PC/Windows311 -> SD032G:Dev/DOSLayout/Fixture2/Applications/Windows311
+SD032G:Dev/DOSLayout/Fixture2/PC/Disks -> SD032G:Dev/DOSLayout/Fixture2/Disks
+SD032G:Dev/DOSLayout/Fixture2/PC/LastRun.log -> SD032G:Dev/DOSLayout/Fixture2/Logs/LastRun.log
+SD032G:Dev/DOSLayout/Fixture2/PC/Launcher.cfg -> SD032G:Dev/DOSLayout/Fixture2/Backup/Layout-v1/Launcher.cfg
+SD032G:Dev/DOSLayout/Fixture2/PC/ZZDosBox -> SD032G:Dev/DOSLayout/Fixture2/Runtime/ZZDosBox
+SD032G:Dev/DOSLayout/Fixture2/PC/dosbox.conf -> SD032G:Dev/DOSLayout/Fixture2/Backup/Layout-v1/dosbox.conf
+SD032G:Dev/DOSLayout/Fixture2/ZZDosBox -> SD032G:Dev/DOSLayout/Fixture2/Backup/Layout-v1/ZZDosBox
+SD032G:Dev/DOSLayout/Fixture2/LICENSE -> SD032G:Dev/DOSLayout/Fixture2/licence.txt
+Layout updated; 138 profiles retained. Original library: Backup/Layout-v1/Launcher.cfg
+Organised layout already installed.
+MIGRATE=0
+REPEAT=0
+save sentinel
+image sentinel
+Downloaded 94018 bytes in 4.1s (22716 B/s), 92 chunks, CRC32 verified

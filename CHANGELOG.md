@@ -1,5 +1,17 @@
 # ZZDosBox changelog
 
+## 1.0.4 Beta
+
+- Fix Settings appearing below other pages and compact controls restricting page width.
+- Match the ZZ8-Bit presentation: aligned forms, small buttons, clearer headings and a compact library sidebar.
+- Use compact selectors for nested pages, keeping their captions readable with application fonts.
+- Keep necessary scrolling for small windows; remove the four-item sidebar scrollbar.
+- Put the application, README and licence at the top level. Separate Config, Runtime, Docs, Logs, Cache, media and screenshots.
+- Migrate existing paths and screenshot keys without copying large disk images. Keep the original library in Backup/Layout-v1; refuse conflicting destinations.
+- Retain the recorded emulation players; this release changes the launcher and installation layout.
+
+
+
 ## 1.0.3 Beta
 
 - Versioned Beta launcher and signed offline AmiPkg release; validated emulation players are retained byte-for-byte and identified separately.

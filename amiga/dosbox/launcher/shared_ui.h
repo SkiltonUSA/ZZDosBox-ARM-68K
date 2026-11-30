@@ -9,13 +9,13 @@ static int shared_directory(const char*folder){
  if(lock){ok=Examine(lock,fib)&&fib->fib_DirEntryType>0;UnLock(lock);}
  self->pr_WindowPtr=old;FreeDosObject(DOS_FIB,fib);return ok;
 }
-static Object* shared_page(void){return VGroup,UI_PANEL("USB / SD and shared folders"),
+static Object* shared_page(void){return ui_section("USB / SD and shared folders",VGroup,UI_CARD,
  Child,ColGroup(2),
-  Child,fieldlabel("DOS C:"),Child,HGroup,Child,shared_path=str(DL_PATH),Child,shared_browse=ui_button("Browse..."),End,
+  Child,fieldlabel("DOS C:"),Child,HGroup,Child,shared_path=str(DL_PATH),Child,shared_browse=ui_button("Browse..."),Child,HSpace(0),End,
   Child,fieldlabel("Name"),Child,shared_name=str(64),End,
- Child,HGroup,Child,shared_create=ui_button("Create DOSSHARE"),Child,shared_use=ui_button("Add DOS drive"),Child,shared_open=ui_button("Open in Workbench"),End,
- Child,label("Choose a mounted USB/SD volume or folder. Files are shared read/write.\nCopy files in Workbench between DOS sessions; keep the card connected."),End;}
-static void shared_wire(void){char folder[DL_PATH];path(folder,"");
+ Child,HGroup,Child,shared_create=ui_button("Create DOSSHARE"),Child,shared_use=ui_button("Add DOS drive"),Child,shared_open=ui_button("Open in Workbench"),Child,HSpace(0),End,
+ Child,label("Choose a mounted USB/SD volume or folder. Files are shared read/write.\nCopy files in Workbench between DOS sessions; keep the card connected."),End);}
+static void shared_wire(void){char folder[DL_PATH];path(folder,"");if(organised)AddPart(folder,"Shared",sizeof folder);
  set(shared_path,MUIA_String_Contents,(ULONG)folder);set(shared_name,MUIA_String_Contents,(ULONG)"Shared Drive");
  set(shared_path,MUIA_ShortHelp,(ULONG)"An existing AmigaOS folder becomes C: in built-in DOS.\nUSB needs Poseidon, a storage driver and the card's filesystem mounted in Workbench.\nThis does not add a drive to a booted MS-DOS/Windows image.");
  set(shared_create,MUIA_ShortHelp,(ULONG)"Create a DOSSHARE subfolder inside the selected volume or drawer. Existing files are kept.");

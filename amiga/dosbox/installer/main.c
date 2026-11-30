@@ -11,13 +11,14 @@
 #include <stdlib.h>
 #include <string.h>
 #include "dependencies.h"
+#include "../version.h"
 #include "../launcher/model.h"
 #include "averify.h"
 struct Library *AHIBase;
 struct Library *AslBase;
 struct ExpansionBase *ExpansionBase;
 static struct dl_library library, defaults, check;
-static const char version[] __attribute__((used))="$VER: ZZInstall 0.22.6 (19.10.2026)";
+static const char version[] __attribute__((used))="$VER: ZZInstall " ZZ_DOSBOX_VERSION;
 
 static int library_ok(const char *name, unsigned minimum) {
     struct Library *base=OpenLibrary((STRPTR)name,minimum);
@@ -96,14 +97,26 @@ static int seed_tree(const char *src,const char *dest){
 done:FreeDosObject(DOS_FIB,fib);UnLock(lock);return ok;
 }
 static int seed(const char *dest,int demos){
-    char cfg[512],tmp[512],bak[512],src[512],games[512];unsigned i,j;int changed=0;
-    if(!join(cfg,sizeof(cfg),dest,"PC/Launcher.cfg")||!join(tmp,sizeof(tmp),dest,"PC/Launcher.install-new")||!join(bak,sizeof(bak),dest,"PC/Launcher.install-backup"))return 10;
+    char cfg[512],tmp[512],bak[512],src[512],games[512],canonical[512];unsigned i,j;int changed=0;
+    BPTR base=Lock((STRPTR)dest,ACCESS_READ);if(!base)return 10;
+    int named=NameFromLock(base,canonical,sizeof canonical);UnLock(base);if(!named)return 10;dest=canonical;
+    if(!join(src,sizeof src,dest,"Config")||!mkdir_ok(src))return 10;
+    const char *dirs[]={"Games","Drives","Drives/C","Shared","Disks","Applications","Snapshots","Cache","Logs"};
+    for(unsigned d=0;d<sizeof dirs/sizeof *dirs;d++)if(!join(src,sizeof src,dest,dirs[d])||!mkdir_ok(src))return 10;
+    if(!join(cfg,sizeof(cfg),dest,"Config/Launcher.cfg")||!join(tmp,sizeof(tmp),dest,"Config/Launcher.install-new")||!join(bak,sizeof(bak),dest,"Config/Launcher.install-backup"))return 10;
     memset(&library,0,sizeof(library));
     if(exists(cfg)&&!dl_library_read(cfg,&library)){puts("Existing library is unreadable; preserved without changes.");return 10;}
+    if(!exists(cfg)&&!demos){
+        struct dl_profile *profile=&library.p[library.count++];dl_profile_default(profile);
+        strcpy(profile->title,"DOS prompt");profile->category=DL_OS;
+        if(!join(profile->drive,sizeof profile->drive,dest,"Drives/C"))return 10;changed=1;
+    }
     if(demos){
-        if(!join(src,sizeof(src),dest,"DemoDefaults/Launcher.cfg")||!dl_library_read(src,&defaults))return 10;
-        if(!join(src,sizeof(src),dest,"DemoDefaults/Games")||!join(games,sizeof(games),dest,"PC/Games")||!seed_tree(src,games))return 10;
+        if(!join(src,sizeof(src),dest,"PackageManager/DemoDefaults/Launcher.cfg")||!dl_library_read(src,&defaults))return 10;
+        if(!join(src,sizeof(src),dest,"PackageManager/DemoDefaults/Games")||!join(games,sizeof(games),dest,"Games/Demos")||!seed_tree(src,games))return 10;
         for(i=0;i<defaults.count;i++){
+            char name[128];snprintf(name,sizeof name,"%s",(const char*)FilePart(defaults.p[i].drive));
+            if(!join(defaults.p[i].drive,sizeof defaults.p[i].drive,games,name))return 10;
             for(j=0;j<library.count;j++)if(!stricmp(library.p[j].drive,defaults.p[i].drive)&&!stricmp(library.p[j].program,defaults.p[i].program))break;
             if(j==library.count){if(library.count==DL_MAX){puts("Library full; existing entries preserved.");return 10;}library.p[library.count++]=defaults.p[i];changed=1;}
         }

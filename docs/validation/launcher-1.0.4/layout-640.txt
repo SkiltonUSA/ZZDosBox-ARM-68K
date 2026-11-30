@@ -1,0 +1,35 @@
+LIMITS 528 281 / 1920 800
+LAYOUT screen budget 640 x 480 compact 1 window 608 x 420
+SUBPAGES 5 selectors: two-way selection checked
+PAGE 0 Load program viewport 475 x 240 content 475 x 337
+SCROLL 0 97
+PAGE 1 DOS terminal viewport 489 x 240 content 489 x 240
+SCROLL 0 0
+PAGE 2 CPU & memory viewport 475 x 240 content 475 x 248
+SCROLL 0 8
+PAGE 3 Display viewport 475 x 240 content 475 x 313
+SCROLL 0 73
+PAGE 4 Audio viewport 475 x 240 content 475 x 317
+SCROLL 0 77
+PAGE 5 Network viewport 475 x 214 content 475 x 491
+SCROLL 0 277
+PAGE 6 I/O viewport 475 x 214 content 475 x 380
+SCROLL 0 166
+PAGE 7 Joystick viewport 475 x 214 content 475 x 501
+SCROLL 0 287
+PAGE 8 Disks viewport 475 x 240 content 475 x 279
+SCROLL 0 39
+PAGE 9 Developer viewport 475 x 214 content 475 x 340
+SCROLL 0 126
+PAGE 10 Compatibility viewport 475 x 214 content 475 x 333
+SCROLL 0 119
+PAGE 11 About viewport 489 x 240 content 489 x 240
+SCROLL 0 0
+PAGE 12 Settings viewport 489 x 240 content 489 x 240
+SCROLL 0 0
+STATUS bounded history=1
+RESIZE requested 480 x 360 actual 528 x 360
+RESIZE requested 608 x 360 actual 608 x 360
+RESIZE requested 768 x 360 actual 768 x 360
+LOADING 311 x 148
+LAYOUT PASS errors=0 pages=13

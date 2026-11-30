@@ -38,4 +38,4 @@ static ULONG hover_help_dispatch(struct IClass *cl __asm("a0"),
 static Object *delete_button(void){return NewObject(hover_help_class->mcc_Class,NULL,
  ButtonFrame,MUIA_Font,ui_font(),MUIA_InputMode,MUIV_InputMode_RelVerify,
  MUIA_Background,MUII_ButtonBack,MUIA_CycleChain,1,MUIA_InnerTop,2,MUIA_InnerBottom,2,
- MUIA_Text_PreParse,(ULONG)"\33c",MUIA_Text_Contents,(ULONG)"Delete",TAG_DONE);}
+ MUIA_Text_PreParse,(ULONG)"\33c",MUIA_FixWidthTxt,(ULONG)"Delete",MUIA_HorizWeight,0,MUIA_Text_Contents,(ULONG)"Delete",TAG_DONE);}

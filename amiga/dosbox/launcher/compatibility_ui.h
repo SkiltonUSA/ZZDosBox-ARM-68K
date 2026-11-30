@@ -103,7 +103,7 @@ static Object *compat_page(void){
   End,
   End,
   Child,compat_count=label(""),Child,compat_url=label(""),
-  Child,compat_report=ui_button("Original report"),End;
+  Child,HGroup,Child,compat_report=ui_button("Original report"),Child,HSpace(0),End,End;
 }
 static void compat_init(void){
  set(compat_letter,MUIA_Cycle_Active,1);
