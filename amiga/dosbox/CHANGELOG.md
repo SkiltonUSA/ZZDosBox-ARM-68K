@@ -1,5 +1,11 @@
 # ZZDosBox changelog
 
+## 1.0.5 Beta
+
+- Save an icons-only Workbench drawer with aligned icons and a fitted window size.
+- Paint startup and loading information in an Intuition window before loading begins; handle refresh independently of MUI.
+- Retain validated emulator players, settings and game files.
+
 ## 1.0.4 Beta
 
 - Fix Settings appearing below other pages and compact controls restricting page width.

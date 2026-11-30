@@ -2,6 +2,7 @@
 
 ## 1.0.4 Beta
 
+- Give media folders labelled, purpose-specific icons instead of reusing the launcher logo.
 - Fix Settings appearing below other pages and compact controls restricting page width.
 - Match the ZZ8-Bit presentation: aligned forms, small buttons, clearer headings and a compact library sidebar.
 - Use compact selectors for nested pages, keeping their captions readable with application fonts.

@@ -1,0 +1,35 @@
+{
+  "version": "1.0.5",
+  "scope": "Launcher, saved Workbench drawer view and installation paths; retained player/core binaries.",
+  "outputs": {
+    "ZZDosBox": "d154046e644cdcadbe41018dada34dc59773131d8b33bfc88eaf96b8279b6dc4",
+    "DocIcons": "29b69949ab18e6aa5599ec8125abab7caf84f7f10ebcdeab29768b77733fd7de",
+    "ZZOrganize": "65bee3503613d76562997f3a1ad16b914457d0bf45be36a1cea900416d55dc47"
+  },
+  "status": "Installed production package: executable/document hashes and AmiPkg doctor pass; configuration hashes preserved.",
+  "installer_sha256": "ef53e500666d3bb1027170a25fccfaa07a8d6afb7b0f4066471f7c29bf3241fc",
+  "installed_files_verified": [
+    "PackageManager/DocIcons",
+    "PackageManager/MakeLauncherIcon",
+    "PackageManager/ZZInstall",
+    "PackageManager/ZZOrganize",
+    "Runtime/ZZClock",
+    "Runtime/ZZDosBox",
+    "Runtime/ZZDosBox-Adaptive",
+    "Runtime/ZZDosBox-Compat",
+    "Runtime/ZZDosBox-Expanded",
+    "Runtime/ZZDosBox-Memory",
+    "Runtime/ZZDosBox-Net",
+    "Runtime/ZZDosBox-Net-JIT",
+    "Runtime/ZZDosBox-OpenGL",
+    "Runtime/ZZDosBox-Scanlines",
+    "Runtime/ZZDosBox-Windows",
+    "Runtime/ZZDosBox-Windows-Dynamic",
+    "Runtime/ZZDosCreate",
+    "Runtime/ZZDosDisk",
+    "ZZDosBox",
+    "licence.txt",
+    "readme.txt"
+  ],
+  "configuration_hashes_preserved": true
+}

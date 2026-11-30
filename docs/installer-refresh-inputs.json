@@ -1,7 +1,7 @@
 {
-  "application_version": "1.0.4 Beta",
-  "package_version": "1.0.4-beta",
-  "launcher_sha256": "588cebc5862541f7c58a7a4a0faa880e51746c041916cea8a0e9c4867f8ba412",
+  "application_version": "1.0.5 Beta",
+  "package_version": "1.0.5-beta",
+  "launcher_sha256": "d154046e644cdcadbe41018dada34dc59773131d8b33bfc88eaf96b8279b6dc4",
   "retained_executables": {
     "Core/Runtime/ZZDosBox": "99e48245e3ac043d7a1c78d424cc918740de5b05eaa4c636ad39b9297f1020a6",
     "Core/Runtime/ZZDosBox-Adaptive": "03d37d926e4e52987e8b79ead5368c54dab31d9fccf548dd54d842f4af269f94",
@@ -17,7 +17,7 @@
   },
   "layout": "2; root launcher, Config and Runtime separated",
   "base_installer_sha256": "6f6d72e2122de787fe546d98aa037ca248b17def705de70efc2da5f13b52f910",
-  "release_tag": "v1.0.4-beta",
+  "release_tag": "v1.0.5-beta",
   "launcher_member": "Core/ZZDosBox",
   "readme_member": "Core/readme.txt"
 }

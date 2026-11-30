@@ -1,6 +1,6 @@
 # AmiPkg installers
 
-[Download 1.0.4 Beta](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/tag/v1.0.4-beta). Both editions contain the same
+[Download 1.0.5 Beta](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/tag/v1.0.5-beta). Both editions contain the same
 launcher, emulator runtimes, utilities and compatibility database.
 
 | Edition | Size | Library | Audio requirement |
@@ -26,7 +26,7 @@ No network connection, Microsoft operating system or Mac is required.
 
 ## Launcher and folder layout
 
-Both editions include the 1.0.4 Beta launcher: library categories,
+Both editions include the 1.0.5 Beta launcher: library categories,
 compact settings tabs, an [i] About button and scrolling status history.
 Settings use the full content area, with clean page switching and scrollbars
 when needed. Both 640×480 and 1024×768 window budgets passed all thirteen pages,

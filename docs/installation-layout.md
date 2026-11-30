@@ -41,3 +41,17 @@ old layout. Restore the matching folders too, or edit the affected profiles.
 
 New installations create configuration folders automatically. The standard
 edition contains no games; the demo edition adds the three packaged demos.
+
+## Workbench window and launch feedback
+
+The installer arranges the application, media, README and licence icons, and
+saves an icons-only drawer view sized for the current screen. Reopen the
+drawer after upgrading. Internal folders remain accessible through Workbench's
+Show All Files option.
+
+Startup and loading panels paint their version, logo and keyboard controls
+immediately in a native Intuition window, and redraw when exposed.
+
+Media folders use purpose-specific icons: ROM cartridges, disks, shared files,
+artwork, snapshots and music. Each carries the application name. The launcher
+keeps its original logo. Directory names and media paths are unchanged.

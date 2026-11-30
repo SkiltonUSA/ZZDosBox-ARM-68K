@@ -1,0 +1,26 @@
+[OK]
+e6cc57dd2078fbfd01615f36d9c6658f  SD032G:Emulator/ZZDosBox/PackageManager/DocIcons
+cfd9c2c3ce678c0b8f674831dd0d7bbd  SD032G:Emulator/ZZDosBox/PackageManager/MakeLauncherIcon
+563d6fc719032e337b8b98168a290458  SD032G:Emulator/ZZDosBox/PackageManager/ZZInstall
+f710fb1a7d94f720e5115bc99474729c  SD032G:Emulator/ZZDosBox/PackageManager/ZZOrganize
+ab38d2a47ec076f70600f392ccb82394  SD032G:Emulator/ZZDosBox/Runtime/ZZClock
+[OK]
+7fa02d39ff3a3785baf99f42a63f1fe0  SD032G:Emulator/ZZDosBox/Runtime/ZZDosBox
+f8ab45f42f2bbe763804ada0b5ad279c  SD032G:Emulator/ZZDosBox/Runtime/ZZDosBox-Adaptive
+b1399ffe5b1855e6bf7c9da4aef9666f  SD032G:Emulator/ZZDosBox/Runtime/ZZDosBox-Compat
+7a906b1aa1e8b0c2e8dea7d2fa726f92  SD032G:Emulator/ZZDosBox/Runtime/ZZDosBox-Expanded
+5c50fd33be0d6a65b408fd80449ea8da  SD032G:Emulator/ZZDosBox/Runtime/ZZDosBox-Memory
+[OK]
+97894cede88203fa20d248f49f072bb5  SD032G:Emulator/ZZDosBox/Runtime/ZZDosBox-Net
+cfa43d449de79ddd4b924f650b97a5d4  SD032G:Emulator/ZZDosBox/Runtime/ZZDosBox-Net-JIT
+888d769795b83ddd26a40b8666712e64  SD032G:Emulator/ZZDosBox/Runtime/ZZDosBox-OpenGL
+f8ab45f42f2bbe763804ada0b5ad279c  SD032G:Emulator/ZZDosBox/Runtime/ZZDosBox-Scanlines
+749f1b303f8cc607cb3185566f57d46e  SD032G:Emulator/ZZDosBox/Runtime/ZZDosBox-Windows
+[OK]
+c530bfb65f3ae76acb87d0ddba7d549d  SD032G:Emulator/ZZDosBox/Runtime/ZZDosBox-Windows-Dynamic
+c6d34615de1e046ef91ea086c7868df4  SD032G:Emulator/ZZDosBox/Runtime/ZZDosCreate
+e18d8a5bcfd713f147c4cb0d3a8d0365  SD032G:Emulator/ZZDosBox/Runtime/ZZDosDisk
+01fdabc5366cbab98bb9fc0b57fcf773  SD032G:Emulator/ZZDosBox/ZZDosBox
+d32239bcb673463ab874e80d47fae504  SD032G:Emulator/ZZDosBox/licence.txt
+[OK]
+eff7c9ae8c0b1a52f06993e0f71d1197  SD032G:Emulator/ZZDosBox/readme.txt
