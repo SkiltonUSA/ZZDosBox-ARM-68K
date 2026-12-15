@@ -7,7 +7,7 @@
 #include <stdint.h>
 #include <string.h>
 struct DukeClock {
- static const uint64_t hz=333333333u;
+ uint64_t hz=333333333u;
  uint64_t warm=0,start=0,end=0;
  uint32_t address=0,code=0,rejected=0,first=0,last=0,sim_first=0,sim_last=0,samples=0;
  uint32_t next_scan=0,index=0;
@@ -20,8 +20,11 @@ struct DukeClock {
   return !memcmp(p,head,sizeof(head))&&p[13]==0xa1&&!memcmp(p+31,body,sizeof(body))&&p[115]==0xa1&&
    !memcmp(p+120,step,sizeof(step))&&!memcmp(p+129,tail,sizeof(tail))&&read(p+14)==read(p+116)&&read(p+14)==read(p+125);
  }
- void tick(const uint8_t*ram,uint32_t size,uint32_t sim,uint64_t now){
+ void tick(const uint8_t*ram,uint32_t size,uint32_t sim,uint64_t now,uint32_t rate=333333333u){
   if(end||rejected)return;
+  // Use the calibrated global timer for both the settle and sample intervals.
+  if((rate!=333333333u&&rate!=400000000u)||(warm&&hz!=rate)){rejected=4;return;}
+  hz=rate;
   if(!address){
    if(sim<next_scan||size<0x100000u+137u)return;
    next_scan=sim+1000;

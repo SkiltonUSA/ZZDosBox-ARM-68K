@@ -35,6 +35,10 @@ pm:
  mov ecx,3072
  rep stosd
  mov dword ptr [0x10000],0x11003
+#ifdef TEST_HIGH_BANK
+ /* Alias the same page table into 16 MiB bank 16. */
+ mov dword ptr [0x10100],0x11003
+#endif
  mov edi,0x11000
  mov eax,3
  mov ecx,1024
@@ -47,12 +51,57 @@ pages:
  mov eax,cr0
  or eax,0x80000000
  mov cr0,eax
+#ifdef TEST_X87
+ /* Force the paged interpreter to exercise FXCH with a nonzero TOP,
+  * a high-bank unaligned float and an operand straddling two pages. */
+ fninit
+ mov edi,0x10020003
+ mov ebx,0x10020ffe
+ mov dword ptr [edi],0x40600000
+ mov dword ptr [ebx],-7
+ fld dword ptr [edi]
+ fldz
+ fild dword ptr [ebx]
+ fxch st(2)
+ fxch st(0)
+ fmul dword ptr [edi]
+ fstp dword ptr [ebx]
+ cmp dword ptr [0x20ffe],0x41440000
+ jne fail
+ fxch st(1)
+ fistp dword ptr [edi]
+ cmp dword ptr [0x20003],-7
+ jne fail
+ fistp dword ptr [ebx]
+ cmp dword ptr [0x20ffe],0
+ jne fail
+ fnstsw ax
+ test ax,0x3800
+ jnz fail
+#elif defined(TEST_GROUP_MATH)
+ /* A register-only run followed by conditional exits tests lazy flags too. */
+ mov esi,1024
+math_loop:
+ mov eax,0x80
+ movsx ebx,al
+ imul ebx,ebx,-2
+ movzx ecx,al
+ imul ebx,ecx
+ shld ebx,eax,1
+ test eax,0x80
+ jz fail
+ cmp ebx,65536
+ jne fail
+ dec esi
+ jnz math_loop
+#else
  /* Exercise a virtual code alias, CR3 remapping and physical-alias SMC. */
 #ifdef TEST_REGISTER_BLOCKS
- mov dword ptr [0x190000],0x90909090
- mov dword ptr [0x190004],0x90909090
- mov dword ptr [0x191000],0x90909090
- mov dword ptr [0x191004],0x90909090
+ mov eax,0x90909090
+ mov [0x190000],eax
+ mov [0x190004],eax
+ mov [0x191000],eax
+ mov [0x191004],eax
 #endif
  mov byte ptr [0x190000+OP_OFFSET],0xb8
  mov dword ptr [0x190001+OP_OFFSET],0x11111111
@@ -63,7 +112,11 @@ pages:
  mov dword ptr [0x11604],0x190003
  mov ecx,cr3
  mov cr3,ecx
+#ifdef TEST_HIGH_BANK
+ mov edi,0x10181000
+#else
  mov edi,0x181000
+#endif
  /* Repeat beyond the interpreter burst so this alias also reaches JIT. */
  mov esi,64
 alias_0:
@@ -92,6 +145,7 @@ alias_2:
  jne fail
  dec esi
  jnz alias_2
+#endif
  /* Leave the BIOS text aperture unmapped at stop, like a paged OS may.
   * Teardown must not invoke a guest fault after its escape frame unwinds. */
  mov dword ptr [0x112e0],0
@@ -104,7 +158,7 @@ fail:
 idle:
  hlt
  jmp idle
-#ifdef TEST_REGISTER_BLOCKS
+#if defined(TEST_REGISTER_BLOCKS) || defined(TEST_HIGH_BANK) || defined(TEST_GROUP_MATH)
 pf:
  jmp fail
 #else

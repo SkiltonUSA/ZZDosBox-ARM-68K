@@ -40,6 +40,16 @@ def run(base,mode,profile=False,options=None,presentation=None,adapter=None,deve
     def entered(u,pc,size,key):jit_helpers[key]+=1
     u.hook_add(UC_HOOK_CODE,entered,user_data=name,begin=address,end=address)
 
+ if fixture and fixture[0]=='JITMATH' and build.get('jit_math'):
+  # ARMv7 BFI r1,r0,#16,#16 / LSL r0,r1,r2 / LSR r0,r0,#16.
+  shld=struct.pack('<III',0xe7df1810,0xe1a00211,0xe1a00820)
+  math_hits=set()
+  def math_commit(u,pc,size,data):
+   start=u.reg_read(UC_ARM_REG_R0)
+   if shld in u.mem_read(start,u.reg_read(UC_ARM_REG_R1)):
+    math_hits.add('shld')
+  addr=symbols['db_dynrec_commit']
+  u.hook_add(UC_HOOK_CODE,math_commit,begin=addr,end=addr)
  if neon and mode!='neon-denied':
   u.reg_write(UC_ARM_REG_C1_C0_2,0x00f00000);u.reg_write(UC_ARM_REG_FPEXC,0x40000000)
   for i in range(32):u.reg_write(globals()['UC_ARM_REG_D'+str(i)],0xa5a5000000000000+i)
@@ -85,6 +95,9 @@ def run(base,mode,profile=False,options=None,presentation=None,adapter=None,deve
   def jit_dispatch(u,kind,address,size,value,data):
    if paged[0]:
     assert expanded and hardware and hardware.get('paged_jit'),'JIT dispatched while 386 paging was enabled without opt-in'
+    if build.get('build_options',{}).get('pc_paged_blocks'):
+     cycles=struct.unpack('<i',u.mem_read(symbols['CPU_Cycles'],4))[0]
+     assert cycles>0,('Paged block dispatched after its scheduled interval',cycles)
     paged_dispatches[0]+=1
    dispatches[0]+=1
   address=symbols['db_dynrec_dispatches'];u.hook_add(UC_HOOK_MEM_WRITE,jit_dispatch,begin=address,end=address+3)
@@ -578,6 +591,8 @@ def run(base,mode,profile=False,options=None,presentation=None,adapter=None,deve
   assert midi_bytes==bytes([0xf8])*5000+bytes([0x91,60,64,62,65,0xf8,0x81,60,0,0xf0,0x7d,1,2,3,0xf7])
   print('PASS ARM MPU-401 and bounded MIDI stream/wrap',flush=True);return
  if fixture:
+  if fixture[0]=='JITMATH' and build.get('jit_math'):
+   assert 'shld' in math_hits,'SHLD sequence never generated'
   assert rc==0 and fixture[1].encode() in output and not handles,(rc,result,detail,output)
   if hardware and hardware.get('sound'):assert audio_frames>=16000 and audio_nonzero>1000,(audio_frames,audio_nonzero)
   print('PASS ARM capability',fixture[0],hardware,'PCM',audio_frames,audio_nonzero,flush=True);return

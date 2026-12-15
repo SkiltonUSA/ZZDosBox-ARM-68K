@@ -30,6 +30,10 @@ pm:
  mov ecx,3072
  rep stosd
  mov dword ptr [0x10000],0x11003
+#ifdef TEST_HIGH_BANK
+ /* Alias the same page table into 16 MiB bank 255. */
+ mov dword ptr [0x10ff0],0x11003
+#endif
  mov edi,0x11000
  mov eax,3
  mov ecx,1024
@@ -37,17 +41,38 @@ pages:
  stosd
  add eax,4096
  loop pages
+#ifdef TEST_ABS32
+ /* Warm the mapping. MOV EAX,[disp32] crosses the missing page while
+  * reading its address, before the independent operand read. */
+ mov dword ptr [0x23458],0xface1234
+ mov dword ptr [0x181ffb],0x58058b90
+ mov dword ptr [0x181fff],0xc3000234
+#elif defined(TEST_MODRM)
+ /* Warm the code page. MOV EAX,ESI must fault on its second byte. */
+ mov esi,0xface1234
+ mov byte ptr [0x181ffe],0x90
+ mov byte ptr [0x181fff],0x89
+ mov byte ptr [0x182000],0xf0
+ mov byte ptr [0x182001],0xc3
+#else
  /* Instruction immediate spans a non-present page. */
  mov byte ptr [0x181ffe],0xb8
  mov dword ptr [0x181fff],0xface1234
  mov byte ptr [0x182003],0xc3
+#endif
  mov dword ptr [0x11608],0x182002
  mov eax,0x10000
  mov cr3,eax
  mov eax,cr0
  or eax,0x80000000
  mov cr0,eax
+#ifdef TEST_ABS32
+ mov edi,0xff181ffb
+#elif defined(TEST_HIGH_BANK)
+ mov edi,0xff181ffe
+#else
  mov edi,0x181ffe
+#endif
  call edi
  cmp eax,0xface1234
  jne fail
@@ -68,7 +93,11 @@ idle:
 pf:
  push eax
  mov eax,cr2
+#ifdef TEST_HIGH_BANK
+ cmp eax,0xff182000
+#else
  cmp eax,0x182000
+#endif
  jne fail
  mov dword ptr [0x11608],0x182003
  mov eax,cr3

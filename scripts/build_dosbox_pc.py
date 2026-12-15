@@ -6,7 +6,7 @@ import build_dosbox_shell as shell
 ROOT=shell.ROOT;OUT=ROOT/'.context/amiga/dosbox-pc';SRC=ROOT/'amiga/dosbox/pc';UP=shell.UP
 HW=['iohandler','pic','timer','keyboard','cmos','mpu401','vga','vga_attr','vga_crtc','vga_dac','vga_draw','vga_gfx','vga_other','vga_memory','vga_misc','vga_seq','vga_xga','vga_s3']
 INTS=['mouse','bios','bios_disk','bios_keyboard','int10','int10_char','int10_memory','int10_misc','int10_modes','int10_vesa','int10_pal','int10_put_pixel','int10_video_state','int10_vptable']
-def prepare():
+def prepare(*,paired_fetch=False):
  shell.OUT=OUT;sources=shell.prepare();patch=[]
  planes=bytes(sum(((((x*8+bit)//80+4*(y//50))>>plane)&1)<<(7-bit) for bit in range(8)) for plane in range(4) for y in range(200) for x in range(40))
  (OUT/'ega-planes.bin').write_bytes(planes)
@@ -24,6 +24,34 @@ def prepare():
  for path in ['src/hardware','src/ints','src/gui']:shutil.copytree(UP/path,OUT/path,dirs_exist_ok=True)
  def change(rel,fn):
   p=OUT/rel;old=p.read_text();new=fn(old);p.write_text(new);patch.extend(difflib.unified_diff(old.splitlines(True),new.splitlines(True),fromfile='a/'+rel,tofile='b/'+rel))
+ if paired_fetch:
+  # Each prefix restarts opcode dispatch. No pointer survives an instruction
+  # or crosses a page, and handler-backed code always uses Fetchb().
+  def dispatch(s):
+   marker='switch (core.opcode_index+Fetchb()) {'
+   assert s.count(marker)==1
+   return s.replace(marker,'''// Carry the direct fetch pointer only through this opcode's ModR/M.
+        const PhysPt opcode_at=core.cseip;
+        const HostPt direct=get_tlb_read(opcode_at);
+        Bit8u opcode;
+        if(direct){
+            opcode=host_readb(direct+opcode_at);
+            ++core.cseip;
+        }else opcode=Fetchb();
+        auto fetch_modrm=[&]() -> Bit8u {
+            if(direct && (opcode_at&4095)!=4095 && core.cseip==opcode_at+1)
+                return host_readb(direct+core.cseip++);
+            return Fetchb();
+        };
+#undef GetRM
+#define GetRM Bit8u rm=fetch_modrm();
+        switch (core.opcode_index+opcode) {''')
+  def fpu_modrm(s):
+   start=s.index('#define FPU_ESC(code)')
+   assert s[start:].count('Bit8u rm=Fetchb();')==1
+   return s[:start]+s[start:].replace('Bit8u rm=Fetchb();','Bit8u rm=fetch_modrm();')
+  change('src/cpu/core_normal.cpp',dispatch)
+  change('src/cpu/core_normal/helpers.h',fpu_modrm)
  # Upstream banked software TLB: retain full guest address coverage without
  # a 20 MiB always-resident translation table on 32-bit ARM.
  change('include/paging.h',lambda s:s.replace('#define USE_FULL_TLB','/* USE_FULL_TLB disabled for the bounded XACP allocation. */'))
@@ -39,7 +67,22 @@ def prepare():
   return s[:a]+'''tlb_entry *PAGING_GetHighTLBEntry(PhysPt address);
 static INLINE tlb_entry *get_tlb_entry(PhysPt address) {
  Bitu index=address>>12;
+#ifdef DB_INLINE_TLB_BANKS
+ // DOS extenders can put the entire code segment above the low 16 MiB.
+ // Reuse the allocated bank, never cache a page mapping or bypass a handler.
+ static_assert(BANK_SHIFT==24 && TLB_BANKS==255 && BANK_MASK==TLB_SIZE-1,
+               "bank geometry must cover the 32-bit linear address space");
+ if(index>=TLB_SIZE){
+  Bitu bank=(address>>BANK_SHIFT)-1;
+  if(bank<TLB_BANKS){
+   tlb_entry *entries=paging.tlbh_banks[bank];
+   if(entries)return &entries[index&BANK_MASK];
+  }
+  return PAGING_GetHighTLBEntry(address);
+ }
+#else
  if(index>=TLB_SIZE)return PAGING_GetHighTLBEntry(address);
+#endif
  return &paging.tlbh[index];
 }
 

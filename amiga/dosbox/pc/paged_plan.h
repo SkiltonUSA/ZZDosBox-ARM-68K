@@ -20,6 +20,33 @@ static inline unsigned pc_paged_register_length(unsigned opcode,unsigned modrm,i
  return 0;
 }
 
+/* Only the experimental grouped path decodes extended opcodes. The release
+ * length check sees just two bytes, insufficient for an 0F ModR/M. */
+static inline unsigned pc_paged_group_length(const uint8_t *code,
+ unsigned remaining,int big){
+ if(!remaining)return 0;
+ unsigned op=code[0],mr=remaining>1?code[1]:0;
+ if(op==0x0f){
+  if(remaining<3||(code[2]&0xc0)!=0xc0)return 0;
+  switch(mr){
+   case 0xaf: /* IMUL */
+   case 0xb6: case 0xbe: /* MOVZX/MOVSX byte */
+    return 3;
+   case 0xb7: case 0xbf: /* word to dword */
+   case 0xa5: case 0xad: /* SHLD/SHRD by CL */
+    return big?3:0;
+   case 0xa4: case 0xac: /* SHLD/SHRD by immediate */
+    return big?4:0;
+   default:return 0;
+  }
+ }
+ if(op==0x98||op==0x99)return 1; /* CBW/CWDE and CWD/CDQ */
+ if(op==0xa8||op==0xa9)return op==0xa8?2:(big?5:3); /* TEST accumulator */
+ if((op==0x69||op==0x6b)&&(mr&0xc0)==0xc0)
+  return op==0x6b?3:(big?6:4); /* IMUL reg,reg,imm */
+ return pc_paged_register_length(op,mr,big);
+}
+
 /* The caller validates the page permissions and supplies only contiguous RAM
  * within the current code page/segment. Never inspect a following page, even
  * to classify an instruction which would subsequently fall back. */
@@ -28,10 +55,20 @@ static inline unsigned pc_paged_register_count(const uint8_t *code,
  unsigned count=0,offset=0;
  while(count<maximum&&offset<available){
   unsigned remaining=available-offset;
-  unsigned length=pc_paged_register_length(code[offset],
-      remaining>1?code[offset+1]:0,big);
+  unsigned length=pc_paged_group_length(code+offset,remaining,big);
   if(!length||length>remaining)break;
   offset+=length;count++;
  }
  return count;
+}
+
+/* A cached block is indexed by physical page and offset. Never shorten its
+ * classification for a smaller event budget or a different CS alias and then
+ * dispatch an older, longer translation. Use the interpreter for that slice. */
+static inline unsigned pc_paged_dispatch_count(const uint8_t *code,
+ unsigned page_left,int big,unsigned ip,int cycles){
+ if(cycles<=0)return 0;
+ if(!big && 65536u-(ip&65535u)<page_left)return 0;
+ unsigned count=pc_paged_register_count(code,page_left,big,32);
+ return count<=(unsigned)cycles?count:0;
 }

@@ -7,7 +7,7 @@
 #include <stdint.h>
 #include <string.h>
 struct DescentClock {
- static const uint64_t hz=333333333u;
+ uint64_t hz=333333333u;
  uint64_t warm=0,start=0,end=0;
  uint32_t address=0,code=0,rejected=0,first=0,last=0,sim_first=0,sim_last=0,samples=0;
  uint32_t next_scan=0;
@@ -17,8 +17,11 @@ struct DescentClock {
   static const uint8_t tail[]={0x81,0xc4,0x90,0,0,0,0x5d,0x5f,0x5e,0x5a,0x59,0x5b,0xc3,0x8d,0x40,0};
   return !memcmp(p,head,sizeof(head)) && p[417]==0xe8 && p[422]==0xff && p[423]==5 && !memcmp(p+428,tail,sizeof(tail));
  }
- void tick(const uint8_t*ram,uint32_t size,uint32_t sim,uint64_t now){
+ void tick(const uint8_t*ram,uint32_t size,uint32_t sim,uint64_t now,uint32_t rate=333333333u){
   if(end||rejected)return;
+  // The global timer runs at half the A9 clock. Reject a change mid-sample.
+  if((rate!=333333333u&&rate!=400000000u)||(warm&&hz!=rate)){rejected=3;return;}
+  hz=rate;
   if(!address){
    if(sim<next_scan||size<0x100000u+444u)return;
    next_scan=sim+1000;
@@ -33,9 +36,11 @@ struct DescentClock {
    if(!address)return;
   }
   uint32_t count=read(ram+address);
+  if(warm&&(count<last||!signature(ram+code)||read(ram+code+424)!=address)){
+   rejected=2;return;
+  }
   if(count<2)return; // Pilot/menu/loading are not rendered game frames.
   if(!warm){warm=now;last=count;return;}
-  if(count<last||!signature(ram+code)){rejected=2;return;}
   last=count;
   if(!start){if(now-warm<5*hz)return;start=now;first=count;sim_first=sim;}
   sim_last=sim;samples++;

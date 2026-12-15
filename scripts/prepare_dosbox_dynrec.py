@@ -72,9 +72,7 @@ static unsigned db_paged_register_instructions(){
  // leave the upstream TLB unlinked, and forcing that TLB would lose checks.
  code+=address&4095;
 #ifdef DB_PAGED_BLOCKS
- unsigned available=4096-(address&4095);
- if(!cpu.code.big){unsigned segment=65536-(reg_eip&65535);if(segment<available)available=segment;}
- return pc_paged_register_count(code,available,cpu.code.big,32);
+ return pc_paged_dispatch_count(code,4096-(address&4095),cpu.code.big,reg_eip,CPU_Cycles);
 #else
  return pc_paged_register_length(host_readb(code),host_readb(code+1),cpu.code.big)!=0;
 #endif

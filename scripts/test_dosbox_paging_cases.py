@@ -13,9 +13,23 @@ spec=importlib.util.spec_from_file_location('check_pc',ROOT/'tests/amiga/dosbox/
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);m.OUT=a.build.resolve()
 build=json.loads((a.build/'build.json').read_text())
 rates=(333333333,400000000) if build.get('build_options',{}).get('pc_runtime_clock') else (333333333,)
-for name,faults in [('paging_alias',0),('paging_fetch',1),('paging_rmw',1),('paging_nested',2)]:
+high='-DTEST_HIGH_BANK'
+# Output name, assembly source, expected faults and optional fixture switches.
+cases=[
+ ('paging_alias','paging_alias',0),
+ ('paging_fetch','paging_fetch',1),
+ ('paging_rmw','paging_rmw',1),
+ ('paging_nested','paging_nested',2),
+ ('paging_alias_high','paging_alias',0,high),
+ ('paging_fetch_high','paging_fetch',1,high),
+ ('paging_rmw_high','paging_rmw',1,high),
+ ('paging_abs32_high','paging_fetch',1,high,'-DTEST_ABS32'),
+ ('paging_modrm_high','paging_fetch',1,high,'-DTEST_MODRM'),
+]
+if build.get('x87'):cases.append(('paging_x87_high','paging_alias',0,high,'-DTEST_X87'))
+for name,source,faults,*defines in cases:
  obj=out/(name+'.o');binary=out/(name+'.bin')
- subprocess.run(['clang','--target=i386-none-elf','-c',str(ROOT/'tests/amiga/dosbox'/ (name+'.S')),'-o',str(obj)],check=True)
+ subprocess.run(['clang','--target=i386-none-elf',*defines,'-c',str(ROOT/'tests/amiga/dosbox'/(source+'.S')),'-o',str(obj)],check=True)
  subprocess.run(['/opt/homebrew/opt/lld/bin/ld.lld','-m','elf_i386','--image-base=0','-Ttext','0x7c00','--oformat=binary',str(obj),'-o',str(binary)],check=True)
  assert len(binary.read_bytes())==512
  for hz in rates:

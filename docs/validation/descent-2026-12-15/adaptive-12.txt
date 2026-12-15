@@ -1,0 +1,23 @@
+# Diagnostic player SHA256 ac2844e292d894b6d64e782936c32ecaf75656cec733b6a415bad718097f24f3
+MAPPING PASS (eight nonce-derived words)
+TIMER estimated_hz=399996430 selected_hz=400000000 calibration_us=2006152
+COMPAT ems=1 xms=1 sound=off speaker=0
+DISPLAY_CONFIG mode=fullscreen fps=0 system=embedded DOS 5
+SETTINGS memory_mb=16 machine=3 cycles=12000 live=1
+JIT magic=4a495431 commits=9615 witness=1 dispatches=11834076 cache_bytes=4194304 heap_peak=6011072 paged_fallbacks=0
+NEON magic=4e454f31 witness=42 context_equal=1 cpacr=00f00000 fpexc=40000000 mvfr0=10110222 mvfr1=01111111
+DESCENTCLOCK magic=44434c31 address=00295860 rejected=0 first=53 last=367 sim_first=35614 sim_last=64876 start=000006aef3f4b765 end=000006b1bf3bc34a samples=29263
+DESCENTPROFILE bucket=0 ticks=000000000832ec12
+DESCENTPROFILE bucket=1 ticks=0000000263e5bd0a
+DESCENTPROFILE bucket=2 ticks=000000000d533d19
+DESCENTPROFILE bucket=3 ticks=0000000020c0ddaf
+DESCENTPROFILE bucket=4 ticks=0000000015db63e9
+DESCENTPROFILE bucket=5 ticks=000000001b3ee4a1
+CPU_CYCLES applied=12000
+PRESENT magic=50525331 source=4544 shown=1674 skipped=2870 divisor=3 changes=22 mode=1 hz=60 work_ticks=5551516 copy_ticks=1192453 total_copy=00000000d5ace56a
+PC frames=4544 emulated_ms=64876 wall_ms=81972 timed_done=1
+SHELL result=2 guest_exit=0 slices=519248 bytes=732 hash=0ab9922a mismatches=0
+SHELL PASS mode=0
+CACHE original=08c50878 running=08c5187d restored=08c50878
+MMU_RESTORE phase=3 register_mismatches=00000000 cpsr_control=1d3 expected=1d3 ttbr=10334000 ccsidr=701fe019 witness_bad=0 mailbox_rounds=3
+LAUNCHER exit=0; owned memory released

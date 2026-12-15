@@ -1,0 +1,25 @@
+# Diagnostic player SHA256 2cffd7a61e9a4a5dfd4d2b9b6902a4215fec4f3b6bf452e3ef125a4416adb324
+MAPPING PASS (eight nonce-derived words)
+TIMER estimated_hz=399995510 selected_hz=400000000 calibration_us=2005602
+AUDIO task: AHI unit 0, 32000 Hz stereo; 4 queue slots, 64 ms prebuffer
+COMPAT ems=1 xms=1 sound=SBPro2 A220 I7 D1 T4, OPL3 speaker=0
+DISPLAY_CONFIG mode=fullscreen fps=0 system=embedded DOS 5
+SETTINGS memory_mb=16 machine=3 cycles=12000 live=1
+JIT magic=4a495431 commits=10754 witness=1 dispatches=9517426 cache_bytes=4194304 heap_peak=6017344 paged_fallbacks=0
+NEON magic=4e454f31 witness=42 context_equal=1 cpacr=00f00000 fpexc=40000000 mvfr0=10110222 mvfr1=01111111
+DESCENTCLOCK magic=44434c31 address=00295860 rejected=0 first=47 last=309 sim_first=35560 sim_last=62213 start=000007241be440d4 end=00000726e78863f0 samples=26654
+DESCENTPROFILE bucket=0 ticks=00000000087101bc
+DESCENTPROFILE bucket=1 ticks=000000023ac39903
+DESCENTPROFILE bucket=2 ticks=0000000028b73d9f
+DESCENTPROFILE bucket=3 ticks=000000001def89aa
+DESCENTPROFILE bucket=4 ticks=000000002e854879
+DESCENTPROFILE bucket=5 ticks=0000000013437a16
+CPU_CYCLES applied=12000
+PRESENT magic=50525331 source=4358 shown=1256 skipped=3102 divisor=4 changes=19 mode=1 hz=60 work_ticks=5824216 copy_ticks=1274665 total_copy=00000000b6a738b6
+PC frames=4358 emulated_ms=62213 wall_ms=82200 timed_done=1
+SHELL result=2 guest_exit=0 slices=509494 bytes=723 hash=5abff945 mismatches=0
+SHELL PASS mode=0
+AUDIO_TASK queued=1990656 submitted=1990656 completed=1990656 highwater=4 error=0 stopped=1 gaps=736
+CACHE original=08c50878 running=08c5187d restored=08c50878
+MMU_RESTORE phase=3 register_mismatches=00000000 cpsr_control=1d3 expected=1d3 ttbr=10334000 ccsidr=701fe019 witness_bad=0 mailbox_rounds=3
+LAUNCHER exit=0; owned memory released

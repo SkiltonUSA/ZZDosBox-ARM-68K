@@ -22,10 +22,26 @@ int main(){
  for(unsigned i=1;i<=1800;i++){put(b,counter,(1+i)&63);c.tick(b.data(),b.size(),5001+i*1000/60,5*c.hz+2+((uint64_t)i*c.hz)/60);}
  assert(c.end&&!c.rejected&&c.last-c.first==1800&&c.sim_last-c.sim_first==30000);
  uint32_t report[12];c.report(report);assert(report[0]==0x444b4331&&report[4]-report[3]==1800);
+ // At 800 MHz the global timer advances at 400 MHz. Check both endpoints.
+ constexpr uint64_t hz=400000000u;
+ DukeClock fast;
+ auto advance=[&](unsigned ms,unsigned value){
+  put(b,counter,value);
+  fast.tick(b.data(),b.size(),ms,1+ms*(hz/1000),hz);
+ };
+ advance(0,0);advance(1,2);
+ advance(5000,3);assert(!fast.start);
+ advance(5001,4);assert(fast.start&&fast.first==4);
+ advance(35000,5);assert(!fast.end);
+ advance(35001,6);assert(fast.end-fast.start==30*hz&&!fast.rejected);
+ DukeClock invalid_rate;invalid_rate.tick(b.data(),b.size(),0,1,0);assert(invalid_rate.rejected==4);
+ DukeClock mixed;mixed.tick(b.data(),b.size(),0,1,hz);
+ put(b,counter,8);mixed.tick(b.data(),b.size(),1,2,hz);assert(mixed.warm);
+ mixed.tick(b.data(),b.size(),2,3,333333333u);assert(mixed.rejected==4&&!mixed.end);
  DukeClock changed;changed.tick(b.data(),b.size(),0,1);b[code]=0;changed.tick(b.data(),b.size(),1,2);assert(changed.rejected==2);
  fixture(b,code,counter);put(b,counter,64);DukeClock invalid;invalid.tick(b.data(),b.size(),0,1);assert(invalid.rejected==3);
  put(b,counter,0);fixture(b,0x190000,counter);DukeClock duplicate;duplicate.tick(b.data(),b.size(),0,1);assert(duplicate.rejected==1&&!duplicate.address);
  b[0x190000]=0;fixture(b,code,b.size()-3);DukeClock bound;bound.tick(b.data(),b.size(),0,1);assert(!bound.address);
  fixture(b,code,counter);put(b,code+125,counter+4);DukeClock inconsistent;inconsistent.tick(b.data(),b.size(),0,1);assert(!inconsistent.address);
- puts("PASS Duke clock: relocated code, file-buffer exclusion, ring wraps, 30-second sample, code change, ambiguity, bounds");
+ puts("PASS Duke clock: relocated code, file-buffer exclusion, ring wraps, both timer rates, 30-second sample, code change, ambiguity, bounds");
 }

@@ -30,6 +30,10 @@ pm:
  mov ecx,3072
  rep stosd
  mov dword ptr [0x10000],0x11003
+#ifdef TEST_HIGH_BANK
+ /* Alias the same page table into 16 MiB bank 1. */
+ mov dword ptr [0x10010],0x11003
+#endif
  mov edi,0x11000
  mov eax,3
  mov ecx,1024
@@ -49,7 +53,11 @@ pages:
  mov ecx,0x33333333
  mov edx,0x44444444
  stc
+#ifdef TEST_HIGH_BANK
+ adc dword ptr [0x1180000],eax
+#else
  adc dword ptr [0x180000],eax
+#endif
  cmp dword ptr [0x180000],0x12131416
  jne fail
  cmp eax,0x11111111
@@ -77,7 +85,11 @@ idle:
 pf:
  push eax
  mov eax,cr2
+#ifdef TEST_HIGH_BANK
+ cmp eax,0x1180000
+#else
  cmp eax,0x180000
+#endif
  jne fail
  mov dword ptr [0x11600],0x180003
  mov eax,cr3

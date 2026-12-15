@@ -1,0 +1,40 @@
+# Diagnostic player SHA256 198ce213d213455b87ad9670d7285229ce0fe9a15b16e53a0644986203feafe8
+MAPPING PASS (eight nonce-derived words)
+TIMER estimated_hz=399993726 selected_hz=400000000 calibration_us=2006433
+COMPAT ems=1 xms=1 sound=off speaker=0
+DISPLAY_CONFIG mode=fullscreen fps=0 system=embedded DOS 5
+SETTINGS memory_mb=16 machine=3 cycles=12000 live=1
+JIT magic=4a495431 commits=9604 witness=1 dispatches=11489222 cache_bytes=4194304 heap_peak=6142144 paged_fallbacks=0
+NEON magic=4e454f31 witness=42 context_equal=1 cpacr=00f00000 fpexc=40000000 mvfr0=10110222 mvfr1=01111111
+DESCENTCLOCK magic=44434c31 address=00295860 rejected=0 first=48 last=334 sim_first=35174 sim_last=61755 start=000006bc4052b796 end=000006bf0b9b0fff samples=26582
+DESCENTPROFILE bucket=0 ticks=00000000090c02c1
+DESCENTPROFILE bucket=1 ticks=000000027683e85e
+DESCENTPROFILE bucket=2 ticks=000000000c5719b9
+DESCENTPROFILE bucket=3 ticks=000000001ddbb3be
+DESCENTPROFILE bucket=4 ticks=000000000e449001
+DESCENTPROFILE bucket=5 ticks=0000000013411029
+JITHOT magic=484f5431 used=9591 dropped=0 total=40152051 scoped=1
+JITHOT pc=001ce814 count=915456 bytes=668b550083c5023bd3750766a54975f0
+JITHOT pc=001c9721 count=639015 bytes=3bc37f01933bd97f0787d93bc37f0193
+JITHOT pc=001c9744 count=586284 bytes=5351528b1e2b1f7902f7db8b4e042b4f
+JITHOT pc=00199456 count=574560 bytes=8b74240c89c289c339f07d233d000004
+JITHOT pc=00199485 count=573420 bytes=8b7c24188b44240483c70483c102897c
+JITHOT pc=001c9731 count=571253 bytes=c1fb02c1f90303d903c3d1fb03c35a59
+JITHOT pc=00199439 count=556605 bytes=8b4424180fbf006bf80c8b74240881c7
+JITHOT pc=001da5b6 count=553443 bytes=03f2268a008ae703dd8a88a0c830008b
+JITHOT pc=001da550 count=553443 bytes=8a88a0c830008bc6c1e81a660fa4f006
+JITHOT pc=001da1ac count=553442 bytes=535155578bc38bd3c1e004c1fa1cf7f9
+JITHOT pc=001da42a count=553442 bytes=8bc6c1e81a660fa4f00603f2268a008a
+JITHOT pc=001da1fc count=553442 bytes=891d64402000892d6c4020005f8b1d88
+JITHOT pc=001da4f1 count=553442 bytes=03f2268a008ae703dd8aa8a0c83000c1
+JITHOT pc=001da48b count=553442 bytes=8aa8a0c83000c1c910890f83c7048bc6
+JITHOT pc=001c9763 count=514711 bytes=ebbc5351528b06f7e88bd88bca8b4604
+JITHOT pc=001ce81f count=511764 bytes=66a54975f0eb1b668b0683c60238da74
+CPU_CYCLES applied=12000
+PRESENT magic=50525331 source=4325 shown=1262 skipped=3063 divisor=4 changes=13 mode=1 hz=60 work_ticks=6224604 copy_ticks=1433445 total_copy=0000000080684adf
+PC frames=4325 emulated_ms=61755 wall_ms=80976 timed_done=1
+SHELL result=2 guest_exit=0 slices=497078 bytes=732 hash=0ab9922a mismatches=0
+SHELL PASS mode=0
+CACHE original=08c50878 running=08c5187d restored=08c50878
+MMU_RESTORE phase=3 register_mismatches=00000000 cpsr_control=1d3 expected=1d3 ttbr=10334000 ccsidr=701fe019 witness_bad=0 mailbox_rounds=3
+LAUNCHER exit=0; owned memory released

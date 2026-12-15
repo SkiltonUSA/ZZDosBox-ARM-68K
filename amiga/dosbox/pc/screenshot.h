@@ -1,14 +1,30 @@
 /* GPL-3.0-or-later. On-demand readback of an owned, completed display frame. */
 static char screenshot_path[256];
 static int screenshot_pending;
+#ifdef ZZ_AUTO_PREVIEW
+/* Only the opt-in game preview player is built with this feature. */
+static int preview_tried;
+#endif
 void pc_display_screenshot_path(const char *path){
  snprintf(screenshot_path,sizeof(screenshot_path),"%s",path);
 }
 static void screenshot_save(void){
  struct RenderInfo ri;UBYTE *rgb,*src;unsigned w,h,y,x,top;LONG lock;
  char temp[272],backup[272];FILE *f;int ok,had_old;
- if(!screenshot_pending||active||direct_locked||!direct_bitmap||
+ int automatic=0;
+#ifdef ZZ_AUTO_PREVIEW
+ if(!preview_tried&&!screenshot_pending&&frames>=300&&*screenshot_path)automatic=1;
+#endif
+ if((!screenshot_pending&&!automatic)||active||direct_locked||!direct_bitmap||
     (fullscreen&&!pc_flow_idle(&flow,&full_slots)))return;
+#ifdef ZZ_AUTO_PREVIEW
+ preview_tried=1; /* a manual capture always takes priority */
+ if(automatic){
+  BPTR old=Lock(screenshot_path,ACCESS_READ);
+  if(old){UnLock(old);return;}
+  if(IoErr()!=ERROR_OBJECT_NOT_FOUND)return;
+ }
+#endif
  screenshot_pending=0;
  w=fullscreen?640:paint_width;h=fullscreen?480:paint_height;
  if(!w||!h||w>960||h>720||!*screenshot_path)return;
@@ -26,11 +42,12 @@ static void screenshot_save(void){
  }
  p96UnlockBitMap(direct_bitmap,lock);
  /* Release the display lock before any filesystem operations. */
- snprintf(temp,sizeof(temp),"%s.tmp",screenshot_path);snprintf(backup,sizeof(backup),"%s.bak",screenshot_path);
+ snprintf(temp,sizeof(temp),"%s%s",screenshot_path,automatic?".preview.tmp":".tmp");snprintf(backup,sizeof(backup),"%s.bak",screenshot_path);
  f=ok?fopen(temp,"wb"):NULL;ok=f!=NULL;
  if(f){ok=fprintf(f,"P6\n%u %u\n255\n",w,h)>0&&fwrite(rgb,3,w*h,f)==w*h;if(fclose(f))ok=0;}
  FreeVec(rgb);
  if(ok){BPTR old=Lock(screenshot_path,ACCESS_READ);had_old=old!=0;if(old)UnLock(old);
+  if(automatic&&had_old){DeleteFile(temp);return;}
   if(had_old){DeleteFile(backup);ok=Rename(screenshot_path,backup);}
   if(ok&&!Rename(temp,screenshot_path)){ok=0;if(had_old)Rename(backup,screenshot_path);}
   if(ok&&had_old)DeleteFile(backup);
