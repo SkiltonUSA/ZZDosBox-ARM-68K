@@ -8,6 +8,7 @@ checks the loading card and exits without saving or starting an ARM worker.
 It constrains only the window, never the Workbench screen mode.
 """
 import argparse
+import tempfile
 import json
 from pathlib import Path
 import subprocess
@@ -24,6 +25,15 @@ exe = out / 'test-layout'
 subprocess.run(['cc', '-std=c99', '-Wall', '-Wextra', '-Werror',
                 'tests/amiga/dosbox/launcher_layout.c', '-o', str(exe)], cwd=ROOT, check=True)
 subprocess.run([str(exe)], check=True)
+search = out / 'test-library'
+subprocess.run(['cc', '-std=c99', '-Wall', '-Wextra', '-Werror', '-Wno-unused-function',
+                'tests/amiga/dosbox/library_view.c', '-o', str(search)], cwd=ROOT, check=True)
+subprocess.run([str(search)], check=True)
+with tempfile.TemporaryDirectory() as temp:
+    capture = Path(temp) / "capture"
+    subprocess.run(["cc", "-std=c99", "-Wall", "-Wextra", "-Werror",
+                    "tests/amiga/dosbox/preview_capture.c", "-o", str(capture)], cwd=ROOT, check=True)
+    subprocess.run([str(capture)], cwd=temp, check=True)
 if args.build_probe:
     width, height = args.build_probe.split('x')
     image = json.loads((ROOT / 'amiga/upstream.json').read_text())['image']

@@ -12,7 +12,7 @@ static ULONG viewport_dispatch(struct IClass *cl __asm("a0"),Object *obj __asm("
  }
  return result;
 }
-struct ui_scroll {Object *group,*view,*contents,*bar[2];int shown[2];};
+struct ui_scroll {Object *group,*view,*contents,*bar[2];int shown[2];unsigned total[2],visible[2],first[2];};
 static struct ui_scroll ui_scroll_objects[PAGE_COUNT];
 static unsigned ui_scroll_count;
 static void ui_scroll_update(void){
@@ -27,6 +27,8 @@ static void ui_scroll_update(void){
   if(s->shown[j]!=show){s->shown[j]=show;DoMethod(s->group,MUIM_Group_InitChange);set(s->bar[j],MUIA_ShowMe,show);DoMethod(s->group,MUIM_Group_ExitChange);}
   unsigned first=val(s->view,attrs[j]),last=total[j]>visible[j]?total[j]-visible[j]:0;
   if(first>last){first=last;set(s->view,attrs[j],first);}
+  if(s->total[j]==total[j]&&s->visible[j]==visible[j]&&s->first[j]==first)continue;
+  s->total[j]=total[j];s->visible[j]=visible[j];s->first[j]=first;
   SetAttrs(s->bar[j],MUIA_NoNotify,TRUE,MUIA_Prop_Entries,total[j],MUIA_Prop_Visible,visible[j],MUIA_Prop_First,first,TAG_DONE);
  }
 }

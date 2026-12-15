@@ -84,7 +84,7 @@ The Games library contains Corridor 7 Demo, Doom 1.9 Shareware and
 King's Quest VII Demo. Select a game and Launch.
 Do not overwrite an existing Launcher.cfg with this starter library.
 
-Corridor 7: 8 MB, VGA, 6000 cycles, EMS, SB Pro2, windowed.
+Corridor 7 uses 8 MB, S3/VESA, Adaptive, 6000 cycles, EMS, SB Pro2 and a window.
 Doom 1.9 shareware: 8 MB, VGA, 6000 cycles, sound off, fullscreen.
 King's Quest VII: 8 MB, S3/VESA, 3000 cycles, SB Pro2, windowed.
 King's Quest is a non-interactive promotional demo. Allow startup time;

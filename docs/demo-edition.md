@@ -1,32 +1,16 @@
-# ZZDosBox release editions
+# ZZDosBox 1.0.7 Beta editions
 
-The [1.0 Beta release](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/tag/v1.0.0-beta) provides **Standard** and
-**With Demos** AmiPkg `.lha` installers. See the [installer comparison](amipkg-installers.md)
-for requirements and upgrade behaviour.
-
-The ZIP files below are build inputs for those installers. Both use the same
-launcher, runtimes and support files:
-
-| Package | Included games |
-| --- | --- |
-| `ZZDosBox-1.0.0-beta-standard.zip` | None; an empty library for your own programs |
-| `ZZDosBox-1.0.0-beta-demos.zip` | Corridor 7, Doom shareware and King's Quest VII Demo |
-
-Both are fresh-install packages. The Standard edition needs no game media to
-build and contains no demo payloads or original game installers.
-
-The demo edition includes **Corridor 7**, **Doom 1.9 shareware**, and
-**King's Quest VII's promotional demo**, ready to select in the Games library.
-
-Extract into a new writable drawer and open `PC/ZZDosBox-Launcher`.
-Keep an existing installation's `Launcher.cfg`; the included library is for a
-fresh installation. Paths are relative to the application drawer.
+[Standard and With Demos installers](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/tag/v1.0.7-beta) share the same launcher and emulator players. Standard includes a DOS prompt. With Demos adds the three programs below. Extract the LHA, open Install and select a destination. Existing profiles are preserved. [Installation guide](amipkg-installers.md).
 
 | Demo | Included profile | Hardware check |
 | --- | --- | --- |
-| Corridor 7 | VGA, 8 MB, 6,000 cycles, EMS, SB Pro 2, window | Mission, movement and firing |
+| Corridor 7 | S3 / VESA, Adaptive, 8 MB, 6,000 cycles, EMS, SB Pro 2, window | Mission, movement and firing |
 | Doom 1.9 shareware | VGA, 8 MB, 6,000 cycles, sound off, fullscreen | Attract sequence |
 | King's Quest VII | S3/VESA, 8 MB, 3,000 cycles, SB Pro 2, window | Title and illustrated demo sequence |
+
+For an existing Corridor 7 profile on the A4000TX, select **S3 / VESA** and
+**Adaptive** under Display. Keep the 6,000-cycle preset.
+See the [Corridor 7 measurements and audio trade-offs](validation/corridor7-2026-12-15/README.md).
 
 King's Quest VII is **non-interactive**, rather than a playable adventure.
 Press Return at **Include scrolling?**. Startup and scene transitions can leave
@@ -39,17 +23,9 @@ F10 exits, Alt+Return switches window/fullscreen, and Ctrl+F5 captures a screens
 Microsoft operating systems are supplied separately. Optional guest networking
 tools and LOADFIX are not included or required by these demo profiles.
 
-## Package contents
+## Historical build inputs
 
-- Launcher 1.0 Beta, the tested Compat runtime, Expanded 0.22.5-dev and the
-  existing display/developer runtime variants.
-- Disk utilities, compatibility database, network guide, component notices and
-  a fresh three-entry launcher library.
-- Complete pinned demo payloads, including their original notices and installers.
-- Per-file SHA-256 manifest and archive checksum.
-
-The demo edition does not replace the separate Doom/Duke shareware starter or
-the private Descent package. It contains no commercial editions or personal saves.
+The following instructions describe the earlier demo ZIP build. The current release uses signed base installers and scripts/package_dosbox_layout.py.
 
 ## Rebuild
 

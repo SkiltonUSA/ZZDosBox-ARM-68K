@@ -72,7 +72,7 @@ static void delete_profile(void){
  if(!delete_target(target))return;
  if(!snapshot_path(&library.p[selected],picture)){note("Screenshot path is too long; nothing deleted.");return;}
  args[0]=library.p[selected].title;args[1]=target;
- if(MUI_RequestA(app,win,0,"Delete installation","_Yes|*_No",
+ if(MUI_RequestA(app,win,0,"Uninstall","_Yes|*_No",
   "Delete \"%s\" and its files?\n%s\n\nSaved games in this folder will also be deleted.\nThis cannot be undone.",args)!=1)return;
  set(app,MUIA_Application_Sleep,TRUE);
  if(!delete_plan(target,&tail,0)){delete_free(items);set(app,MUIA_Application_Sleep,FALSE);note("Cannot inspect every file (in use, protected, or linked). Nothing deleted.");return;}
@@ -86,5 +86,5 @@ static void delete_profile(void){
  if(!ok){note("Deletion incomplete. Entry retained; check the installation drawer.");return;}
  n=selected;memmove(&library.p[n],&library.p[n+1],(--library.count-n)*sizeof(library.p[0]));
  library.last=n<library.count?n:0;selected=-1;refresh();
- note(save()?"Installation deleted.":"Files deleted; save the updated library with Save settings.");
+ note(save()&&picks_save()?"Installation deleted.":"Files deleted; save the updated library with Save settings.");
 }

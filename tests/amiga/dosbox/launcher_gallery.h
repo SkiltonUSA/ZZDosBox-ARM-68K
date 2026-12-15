@@ -6,13 +6,14 @@ static int layout_probe(void){
  struct Window *native=(struct Window*)val(win,MUIA_Window_Window);
  SetWindowTitles(native,(STRPTR)"ZZDosBox",(STRPTR)-1);
  ChangeWindowBox(native,native->LeftEdge,native->TopEdge,ui_layout.width,ui_layout.height);layout_pump();
+ for(unsigned i=0;i<visible.count;i++)if(!strcmp(library.p[visible.index[i]].title,"Descent (shareware)")){select_row(i);break;}
  while(idle++<6000){
   int page=-1;FILE*f=fopen("PROGDIR:Gallery.page","r");
   if(f){if(fscanf(f,"%d",&page)!=1)page=-1;fclose(f);}
   if(page==99)return 0;
   if(page>=0&&(page<PAGE_COUNT||page==20||page==21)&&page!=last){
-   set(speed,MUIA_Cycle_Active,library.p[selected].speed);
-   if(page>=20)set(speed,MUIA_Cycle_Active,page==20?4:5);
+   if(selected>=0)set(speed,MUIA_Cycle_Active,dl_speed_row(library.p[selected].speed));
+   if(page>=20)set(speed,MUIA_Cycle_Active,dl_speed_row(page==20?4:5));
    navigation_show(page>=20?PAGE_CPU:(unsigned)page);
    DoMethod(loglist,MUIM_List_Clear);loglines=0;note("ZZDosBox " ZZ_LAUNCHER_VERSION);note("Ready.");
    layout_pump();
@@ -24,7 +25,7 @@ static int layout_probe(void){
   }
   ULONG id=DoMethod(app,MUIM_Application_NewInput,(ULONG)&signals);
   if(id==(ULONG)MUIV_Application_ReturnID_Quit)return 0;
-  ui_scroll_update();Delay(5);
+  shot_poll();ui_scroll_update();Delay(5);
  }
  return 20;
 }

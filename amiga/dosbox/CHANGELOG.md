@@ -1,5 +1,14 @@
 # ZZDosBox changelog
 
+## 1.0.7 Beta
+
+- Find, sort, favourite and launch programs in the [Library](../../docs/amiga-dosbox-launcher-navigation.md). Scan a selected drawer and one level below. Add titles individually and keep recent plays in Config/Launcher.picks.
+- Use Quick settings per title. Manage separates removing a shortcut from uninstalling its files. Drives & media groups CD-ROM and disk controls.
+- Grow the library as memory permits and cache up to four previews. Ctrl+F5 still captures a screenshot manually.
+- Add 12,000, 15,000 and 20,000 fixed cycles. Back up Config before downgrading to a launcher without these choices.
+- New Corridor 7 demo profiles use S3 / VESA and Adaptive at 6,000 cycles with SB Pro 2. Existing profiles and saves are preserved. [Gameplay measurements](../../docs/validation/corridor7-2026-12-15/README.md).
+- Include the earlier Workbench drawer and startup panel improvements. Retain the tested emulator players. Experimental Quake JIT and automatic capture builds are excluded.
+
 ## 1.0.5 Beta
 
 - Save an icons-only Workbench drawer with aligned icons and a fitted window size.

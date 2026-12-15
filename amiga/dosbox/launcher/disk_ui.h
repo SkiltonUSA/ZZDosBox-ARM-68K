@@ -3,19 +3,26 @@
 #include "startup.h"
 #include <dos/dosextens.h>
 static Object *disk_choice,*disk_path,*disk_browse,*disk_open,*disk_mount,*disk_eject,*disk_files;
-static Object *disk_size,*disk_create,*disk_os,*disk_cd_settings;
+static Object *disk_size,*disk_create,*disk_os;
 static const char *disk_os_all[]={"DOSBox DOS 5","MS-DOS 6.22 (installed)",NULL};
 static const char *disk_os_builtin[]={"DOSBox DOS 5",NULL};
 static const char *disk_sizes[]={"32 MB","64 MB","128 MB","256 MB",NULL};
-static char disk_paths[DL_MAX+1][DL_PATH],disk_labels[DL_MAX+1][64];
-static const char *disk_names[DL_MAX+3];static unsigned disk_count;
-static void disk_choices_init(void){unsigned i,j;char file[DL_PATH];
- disk_count=1;path(disk_paths[0],"Disks/DOS622.IMG");strcpy(disk_labels[0],"MS-DOS 6.22");disk_names[0]=disk_labels[0];
+static char (*disk_paths)[DL_PATH],(*disk_labels)[64];
+static const char **disk_names;static unsigned disk_count;
+static int disk_choices_init(void){unsigned i,j,n=1;char file[DL_PATH];
+ for(i=0;i<library.count;i++)if(library.p[i].system>=2)n++;
+ char (*paths)[DL_PATH]=calloc(n,sizeof(*paths)),(*labels)[64]=calloc(n,sizeof(*labels));
+ const char **names=calloc(n+2,sizeof(*names));
+ if(!paths||!labels||!names){free(paths);free(labels);free(names);return 0;}
+ disk_count=1;path(paths[0],"Disks/DOS622.IMG");strcpy(labels[0],"MS-DOS 6.22");names[0]=labels[0];
  for(i=0;i<library.count;i++){struct dl_profile*p=&library.p[i];if(p->system<2||!dl_join(file,sizeof(file),p->drive,p->image))continue;
-  for(j=0;j<disk_count;j++)if(!strcmp(file,disk_paths[j]))break;if(j<disk_count)continue;
-  strcpy(disk_paths[disk_count],file);snprintf(disk_labels[disk_count],64,"%s",p->title);disk_names[disk_count]=disk_labels[disk_count];disk_count++;
+  for(j=0;j<disk_count;j++)if(!strcmp(file,paths[j]))break;if(j<disk_count)continue;
+  strcpy(paths[disk_count],file);snprintf(labels[disk_count],64,"%s",p->title);names[disk_count]=labels[disk_count];disk_count++;
  }
- disk_names[disk_count]="Other image...";disk_names[disk_count+1]=NULL;
+ names[disk_count]="Other image...";names[disk_count+1]=NULL;
+ if(disk_choice)SetAttrs(disk_choice,MUIA_NoNotify,TRUE,MUIA_Cycle_Active,0,MUIA_Cycle_Entries,(ULONG)names,TAG_DONE);
+ free(disk_names);free(disk_labels);free(disk_paths);
+ disk_names=names;disk_labels=labels;disk_paths=paths;return 1;
 }
 /* A missing/ejected volume must report an error, never an Insert Disk requester. */
 static int disk_exists(const char*name){struct Process*self=(struct Process*)FindTask(NULL);APTR old=self->pr_WindowPtr;int ok;
@@ -40,11 +47,10 @@ static Object* disk_image_page(void){return VGroup,
   Child,ColGroup(2),Child,fieldlabel("DOS"),Child,HGroup,Child,disk_os=cycle(exists(disk_paths[0])?disk_os_all:disk_os_builtin),Child,HSpace(0),End,
   Child,fieldlabel("Size"),Child,HGroup,Child,disk_size=cycle(disk_sizes),Child,HSpace(0),End,End,
   Child,HGroup,Child,disk_create=ui_button("Create hard disk..."),Child,HSpace(0),End,
-  Child,label("Raw .IMG  |  Added to OS  |  DOSBox DOS 5 needs no install disks"),End),
+  Child,label("Added to OS. DOSBox DOS 5 needs no setup disks."),End),
  Child,VSpace(0),End;}
 static void disk_ui_wire(void){
  shared_wire();
- notify(disk_cd_settings,MUIA_Pressed,FALSE,ID_CD_SETTINGS);
  notify(disk_create,MUIA_Pressed,FALSE,ID_DISK_CREATE);
  set(disk_size,MUIA_Cycle_Active,1);
  set(disk_path,MUIA_String_Contents,(ULONG)disk_paths[0]);
@@ -63,7 +69,7 @@ static void disk_create_image(void){
  static char dest[DL_PATH],tool[DL_PATH],source[DL_PATH],qt[DL_PATH*2+3],qd[DL_PATH*2+3],qs[DL_PATH*2+3],cmd[DL_PATH*6+128];
  struct dl_profile*p;unsigned mb=32u<<val(disk_size,MUIA_Cycle_Active),i,msdos=val(disk_os,MUIA_Cycle_Active);LONG rc;BPTR console;
  if(FindPort("Sixies.ARM.Debug.Owner")||FindPort("ZZDOS_DISK_CREATE")){note("Close DOSBox before creating a disk.");return;}
- if(library.count==DL_MAX){note("Program list is full.");return;}
+ if(!dl_reserve(&library,library.count+1)){note("Program list needs more memory.");return;}
  if(!store_selection()||!browse(dest,0,1,"New hard disk - choose an 8.3 name ending .IMG"))return;
  {char*n=FilePart(dest);for(i=0;n[i];i++)if(n[i]>='a'&&n[i]<='z')n[i]-=32;
  if(!dl_image_valid(n)||strlen(n)<5||strcmp(n+strlen(n)-4,".IMG")){note("Use a short image name, such as DOSNEW.IMG (up to 8 letters).");return;}}
@@ -80,7 +86,7 @@ static void disk_create_image(void){
  if(rc){note("Disk not created. Check free space and the selected DOS source.");return;}
  p=&library.p[library.count];dl_profile_default(p);snprintf(p->title,sizeof(p->title),"%s - %s",msdos?"MS-DOS 6.22":"DOSBox DOS 5",FilePart(dest));strcpy(p->image,FilePart(dest));strcpy(p->drive,dest);*PathPart(p->drive)=0;p->system=msdos?2:3;p->category=DL_OS;p->memory=8;p->display=0;
  library.last=library.count++;refresh();
- disk_choices_init();SetAttrs(disk_choice,MUIA_NoNotify,TRUE,MUIA_Cycle_Entries,(ULONG)disk_names,TAG_DONE);
+ if(!disk_choices_init())note("Out of memory refreshing disk list.");
  for(i=0;i<disk_count;i++)if(!strcmp(disk_paths[i],dest))break;
  SetAttrs(disk_choice,MUIA_NoNotify,TRUE,MUIA_Cycle_Active,i<disk_count?i:disk_count,TAG_DONE);set(disk_path,MUIA_String_Contents,(ULONG)dest);
  note(save()?"Hard disk ready. Launch it from OS, or open its contents here.":"Disk created; profile could not be saved. Use Save settings.");
@@ -95,7 +101,7 @@ static int disk_register_os(const char *image,int normal){
   if(p->system>=2&&dl_join(file,sizeof(file),p->drive,p->image)&&(!stricmp(file,image)||same_dir(file,image)))break;
  }
  if(i==library.count){
-  if(library.count==DL_MAX){note("Disk mounted; program list is full.");return 0;}
+  if(!dl_reserve(&library,library.count+1)){note("Disk mounted; program list needs more memory.");return 0;}
   snprintf(name,sizeof(name),"%s",FilePart((STRPTR)image));
   {unsigned j;for(j=0;name[j];j++)if(name[j]>='a'&&name[j]<='z')name[j]-=32;}
   if(!normal&&(strlen(FilePart((STRPTR)image))>=sizeof(name)||!dl_image_valid(name))){note("Disk mounted; OS entry needs an 8.3 image filename.");return 0;}
@@ -106,7 +112,7 @@ static int disk_register_os(const char *image,int normal){
   library.count++;
  }
  library.p[i].category=DL_OS;library.last=i;refresh();
- disk_choices_init();SetAttrs(disk_choice,MUIA_NoNotify,TRUE,MUIA_Cycle_Entries,(ULONG)disk_names,TAG_DONE);
+ if(!disk_choices_init())note("Out of memory refreshing disk list.");
  for(i=0;i<disk_count;i++)if(!stricmp(disk_paths[i],image)||same_dir(disk_paths[i],image))break;
  SetAttrs(disk_choice,MUIA_NoNotify,TRUE,MUIA_Cycle_Active,i<disk_count?i:disk_count,TAG_DONE);
  if(!save()){note("Disk mounted; OS entry could not be saved. Use Save settings.");return 0;}

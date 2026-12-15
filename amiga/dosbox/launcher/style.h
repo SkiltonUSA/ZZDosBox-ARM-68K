@@ -43,10 +43,10 @@ static Object *ui_button(const char *text){return TextObject,ButtonFrame,
  MUIA_Text_PreParse,(ULONG)"\33c",MUIA_Text_Contents,(ULONG)text,End;}
 /* Shared rhythm keeps secondary tabs/forms visually consistent. */
 #define UI_LIGHT_BACKGROUND "2:rdddddddd,dddddddd,dddddddd"
-#define UI_PAGE MUIA_Group_Spacing,4,InnerSpacing(4,4)
+#define UI_PAGE MUIA_Group_Spacing,ui_compact?2:4,InnerSpacing(ui_compact?2:4,ui_compact?2:4)
 #define UI_PANEL(name) GroupFrameT(name),MUIA_Background,MUII_GroupBack,MUIA_Group_Spacing,4,InnerSpacing(4,4)
 
-#define UI_CARD GroupFrame,MUIA_Background,MUII_GroupBack,MUIA_Group_Spacing,5,InnerSpacing(6,6)
+#define UI_CARD GroupFrame,MUIA_Background,MUII_GroupBack,MUIA_Group_Spacing,ui_compact?3:5,InnerSpacing(ui_compact?3:6,ui_compact?3:6)
 static Object *ui_section(const char *title,Object *contents){
  return VGroup,MUIA_Group_Spacing,3,MUIA_VertWeight,0,
   Child,TextObject,MUIA_Font,ui_font(),MUIA_Text_PreParse,(ULONG)"\33b",MUIA_Text_Contents,(ULONG)title,End,

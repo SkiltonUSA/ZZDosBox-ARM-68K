@@ -8,6 +8,7 @@ int main(int argc, char **argv) {
     const char *commands[] = {"CORR7.EXE", "DOOM.EXE", "SIERRA.EXE"};
     assert(argc == 3);
     assert(!strcmp(argv[2], "demos") || !strcmp(argv[2], "standard"));
+    assert(dl_reserve(&library,3));
     library.count = !strcmp(argv[2], "demos") ? 3 : 0;
     for (unsigned i = 0; i < library.count; i++) {
         struct dl_profile *p = &library.p[i];
@@ -18,7 +19,8 @@ int main(int argc, char **argv) {
         p->category = DL_GAMES;
         p->memory = 8;
         p->speed = i == 2 ? 1 : 2; /* 3000 / 6000 cycles */
-        p->machine = i == 2 ? 3 : 0; /* S3/VESA / VGA */
+        p->machine = i == 1 ? PC_ADAPTER_VGA : PC_ADAPTER_S3;
+        p->presentation = i == 0; /* Corridor 7 uses Adaptive */
         p->sound = i == 1 ? 0 : 1; /* SB Pro2 matches Sierra drivers */
         p->ems = i == 0;
         p->display = i == 1; /* retain tested windowed Corridor/KQ7 */
@@ -28,6 +30,10 @@ int main(int argc, char **argv) {
     for (unsigned i = 0; i < check.count; i++) {
         const struct dl_profile *p = &check.p[i];
         assert(dl_profile_valid(p));
+        assert(p->machine == (i == 1 ? PC_ADAPTER_VGA : PC_ADAPTER_S3));
+        assert(p->presentation == (i == 0));
+        if (i == 0) assert(p->memory == 8 && p->ems && p->sound == 1 &&
+                           p->size == 1 && !p->display && !p->renderer && !p->cycle_mode);
         assert(!strcmp(p->drive, library.p[i].drive));
         assert(!strcmp(p->program, commands[i]));
         assert(p->sound == library.p[i].sound && p->ems == library.p[i].ems);

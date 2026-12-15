@@ -33,6 +33,10 @@ static ULONG program_list_dispatch(struct IClass *cl __asm("a0"),
   if(im->Qualifier&(IEQUALIFIER_CONTROL|IEQUALIFIER_LALT|IEQUALIFIER_RALT|
                      IEQUALIFIER_LCOMMAND|IEQUALIFIER_RCOMMAND))break;
   code=im->Code;get(obj,MUIA_List_Entries,&count);get(obj,MUIA_List_Active,&row);
+  if(code==0x44||code==0x43){
+   if(!(im->Qualifier&IEQUALIFIER_REPEAT)&&row>=0)return_launch();
+   return MUI_EventHandlerRC_Eat;
+  }
   if(code==0x4c||code==0x4d){
    if(count){
     if(row<0)row=code==0x4c?(LONG)count-1:0;

@@ -1,0 +1,42 @@
+LIMITS 248 198 / 1920 800
+LAYOUT screen budget 1024 x 768 compact 0 window 940 x 640
+SUBPAGES 5 selectors: two-way selection checked
+PAGE 0 Library viewport 760 x 535 content 760 x 535
+SCROLL 0 0
+PAGE 1 DOS prompt viewport 760 x 535 content 760 x 535
+SCROLL 0 0
+PAGE 2 CPU & memory viewport 760 x 535 content 760 x 535
+SCROLL 0 0
+PAGE 3 Display viewport 760 x 535 content 760 x 535
+SCROLL 0 0
+PAGE 4 Audio viewport 760 x 535 content 760 x 535
+SCROLL 0 0
+PAGE 5 Network viewport 760 x 535 content 760 x 535
+SCROLL 0 0
+PAGE 6 Serial I/O viewport 760 x 535 content 760 x 535
+SCROLL 0 0
+PAGE 7 Joystick viewport 760 x 535 content 760 x 535
+SCROLL 0 0
+PAGE 8 Drives & media viewport 760 x 535 content 760 x 535
+SCROLL 0 0
+PAGE 9 Developer viewport 760 x 535 content 760 x 535
+SCROLL 0 0
+PAGE 10 Compatibility viewport 760 x 535 content 760 x 535
+SCROLL 0 0
+PAGE 11 About viewport 760 x 535 content 760 x 535
+SCROLL 0 0
+PAGE 12 Settings viewport 760 x 535 content 760 x 535
+SCROLL 0 0
+PAGE 13 Manage program viewport 760 x 535 content 760 x 535
+SCROLL 0 0
+PAGE 14 Quick settings viewport 760 x 535 content 760 x 535
+SCROLL 0 0
+PAGE 15 Advanced viewport 760 x 535 content 760 x 535
+SCROLL 0 0
+STATUS bounded history=1
+LIBRARY filters, disabled actions and selection checked (138 profiles)
+RESIZE requested 480 x 360 actual 480 x 360
+RESIZE requested 608 x 360 actual 608 x 360
+RESIZE requested 768 x 360 actual 768 x 360
+LOADING 588 x 208
+LAYOUT PASS errors=0 pages=16

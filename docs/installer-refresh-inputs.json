@@ -1,7 +1,7 @@
 {
-  "application_version": "1.0.5 Beta",
-  "package_version": "1.0.5-beta",
-  "launcher_sha256": "d154046e644cdcadbe41018dada34dc59773131d8b33bfc88eaf96b8279b6dc4",
+  "application_version": "1.0.7 Beta",
+  "package_version": "1.0.7-beta",
+  "launcher_sha256": "fa7639f04c0f511f97381090396a0ebe550b6502fde3aa2c1ca6e7e8b6bc9148",
   "retained_executables": {
     "Core/Runtime/ZZDosBox": "99e48245e3ac043d7a1c78d424cc918740de5b05eaa4c636ad39b9297f1020a6",
     "Core/Runtime/ZZDosBox-Adaptive": "03d37d926e4e52987e8b79ead5368c54dab31d9fccf548dd54d842f4af269f94",
@@ -16,8 +16,16 @@
     "Core/Runtime/ZZDosBox-Windows-Dynamic": "a3322b7563575ccf1eac2192efa2a237413e85939a7763ae2a7aeb7d5684e9be"
   },
   "layout": "2; root launcher, Config and Runtime separated",
-  "base_installer_sha256": "6f6d72e2122de787fe546d98aa037ca248b17def705de70efc2da5f13b52f910",
-  "release_tag": "v1.0.5-beta",
+  "editions": {
+    "demos": {
+      "base_installer_sha256": "42e1370baef9f54f938ff81873c4155d8a81fb2bdf79fd6ee57a422b590f5a71",
+      "demo_defaults_sha256": "20993eec9581f919dc715214864f5ee95a72f4a3ee2f3cb7204e8874c8761073"
+    },
+    "standard": {
+      "base_installer_sha256": "6f6d72e2122de787fe546d98aa037ca248b17def705de70efc2da5f13b52f910"
+    }
+  },
+  "release_tag": "v1.0.7-beta",
   "launcher_member": "Core/ZZDosBox",
   "readme_member": "Core/readme.txt"
 }

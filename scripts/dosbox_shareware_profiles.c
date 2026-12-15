@@ -8,6 +8,7 @@ int main(int argc, char **argv) {
     const char *dirs[] = {"DOOM19", "DUKE3DS", "DCNTSHR"};
     const char *commands[] = {"DOOM.EXE", "DUKE3D.EXE", "DOS32A DCNTSHR.EXE"};
     assert(argc == 3);
+    assert(dl_reserve(&library,3));
     library.count = !strcmp(argv[2], "personal") ? 3 : 2;
     for (i = 0; i < library.count; i++) {
         struct dl_profile *p = &library.p[i];

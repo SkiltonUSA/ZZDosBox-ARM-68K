@@ -40,7 +40,7 @@ static void shared_action(unsigned id){char folder[DL_PATH],name[64];unsigned i;
  if(!dl_shared_profile(&candidate,folder,name)){note("Enter a drive name and a valid folder.");return;}
  /* Re-select an existing prompt; never replace a game's settings or add duplicates. */
  for(i=0;i<library.count;i++)if(!library.p[i].system&&!*library.p[i].program&&library.p[i].category==DL_OS&&same_dir(library.p[i].drive,folder))break;
- if(i==library.count){if(i==DL_MAX){note("Program list is full.");return;}library.p[i]=candidate;library.count++;}
+ if(i==library.count){if(!dl_reserve(&library,library.count+1)){note("Program list needs more memory.");return;}library.p[i]=candidate;library.count++;}
  library.last=i;refresh();
  note(save()?"DOS drive added under OS. Launch it for C:; open its folder to transfer files.":"Drive added for this session; settings could not be saved.");
 }

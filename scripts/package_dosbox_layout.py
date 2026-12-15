@@ -19,6 +19,7 @@ a=p.parse_args();out=a.output_dir.resolve();out.mkdir(parents=True,exist_ok=True
 bin=a.build_dir.resolve()
 version=re.search(r'#define ZZ_DOSBOX_VERSION "([^" ]+)',(r/'amiga/dosbox/version.h').read_text()).group(1)
 sha=lambda b:hashlib.sha256(b).hexdigest()
+editions={}
 for base in sorted(a.base_installer):
  edition='demos' if '-demos-' in base.name else 'standard';stage=out/('spec-'+edition);stage.mkdir(exist_ok=True)
  outer=m.read_lha(base.read_bytes());cp=next(n for n in outer if n.endswith('/Repository/packages.json'));folder=cp.rsplit('/Repository/',1)[0];cat=json.loads(outer[cp]);moves={};changes={};recipes={};retained={}
@@ -76,8 +77,16 @@ for base in sorted(a.base_installer):
  for n,b in {'Install':script.encode(),'Tools/ZZInstall':(bin/'ZZInstall').read_bytes(),'Installer-guide.md':(r/'docs/installation-layout.md').read_bytes()}.items():
   f=stage/'outer'/n;f.parent.mkdir(parents=True,exist_ok=True);f.write_bytes(b);installer[n]={'source':str(f),'sha256':sha(b)}
  spec={'base':str(base),'base_sha256':sha(base.read_bytes()),'version':version+'-beta','installer_folder':f'ZZDosBox-{version}-{edition}','relocations':moves,'changes':changes,'recipes':recipes,'installer_changes':installer,'notes':str(r/'docs/release-notes.md')}
+ if edition=='demos':
+  assert 'zzdosbox-demos' in changes
+  spec['demo_defaults_sha256']=sha(m.demo_defaults())
  f=stage/'spec.json';f.write_text(json.dumps(spec,indent=2)+'\n')
- record={**build,'release_tag':'v'+version+'-beta','launcher_member':'Core/ZZDosBox','readme_member':'Core/readme.txt'}
+ common={k:v for k,v in build.items() if k!='base_installer_sha256'}
+ if editions and any(record[k]!=v for k,v in common.items()):
+  raise ValueError('Editions have different launcher or player builds')
+ editions[edition]={'base_installer_sha256':spec['base_sha256']}
+ if edition=='demos':editions[edition]['demo_defaults_sha256']=spec['demo_defaults_sha256']
+ record={**common,'editions':editions,'release_tag':'v'+version+'-beta','launcher_member':'Core/ZZDosBox','readme_member':'Core/readme.txt'}
  (r/'docs/installer-refresh-inputs.json').write_text(json.dumps(record,indent=2)+'\n')
  dest=out/f'ZZDosBox-{version}-beta-{edition}-amipkg.lha'
  m.refresh(spec,a.signing_key.resolve(),a.signer.resolve(),a.lha.resolve(),dest)

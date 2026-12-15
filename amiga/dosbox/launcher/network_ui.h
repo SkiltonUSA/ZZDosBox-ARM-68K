@@ -1,7 +1,7 @@
 /* GPL-3.0-or-later. Guest network setup; never modifies Roadshow or a host NIC. */
 #include <exec/execbase.h>
 #include "../network/control.h"
-static Object *net_protocol,*net_server,*net_port,*net_tcp_group,*net_ipx_group,*net_dns_button,*net_nic_label;
+static Object *protocol_pages,*net_protocol,*net_server,*net_port,*net_tcp_group,*net_ipx_group,*net_dns_button,*net_nic_label;
 static const char *net_protocols[]={"TCP/IP","IPX wrapper (UDP)",NULL};
 static Object *net_enabled,*net_mode,*net_ip,*net_mask,*net_gateway,*net_dns,*net_name;
 static Object *net_mtu,*net_retries,*net_timeout,*net_target,*net_status,*net_details,*net_renew,*net_release,*net_disconnect;
@@ -34,7 +34,7 @@ static void network_live_event(unsigned id){
 }
 static int net_number(Object*o,unsigned*out){const char*s=(char*)val(o,MUIA_String_Contents);unsigned n=0;if(!*s)return 0;for(;*s;s++){if(*s<'0'||*s>'9'||n>10000)return 0;n=n*10+*s-'0';}*out=n;return 1;}
 static void network_controls(void){unsigned ipx=val(net_protocol,MUIA_Cycle_Active);
- set(net_tcp_group,MUIA_Disabled,ipx);set(net_ipx_group,MUIA_Disabled,!ipx);
+ set(protocol_pages,MUIA_Group_ActivePage,ipx?0:1);
  set(net_ip,MUIA_Disabled,ipx||!val(net_mode,MUIA_Cycle_Active));
  set(net_renew,MUIA_Disabled,ipx||val(net_mode,MUIA_Cycle_Active));set(net_release,MUIA_Disabled,ipx||val(net_mode,MUIA_Cycle_Active));
  set(net_dns_button,MUIA_Disabled,ipx);set(net_target,MUIA_Disabled,ipx);
@@ -63,6 +63,7 @@ static Object *network_page(void){return VGroup,Child,ui_pages(net_tabs,PageGrou
  Child,VGroup,UI_PAGE,
  Child,HGroup,Child,net_enabled=CheckMark(FALSE),Child,label("Enable for this program (experimental)"),End,
  Child,HGroup,Child,fieldlabel("Protocol"),Child,HGroup,Child,net_protocol=cycle(net_protocols),Child,HSpace(0),End,End,
+ Child,protocol_pages=PageGroup,
  Child,net_ipx_group=ui_section("IPX relay",ColGroup(2),UI_CARD,Child,fieldlabel("IPX server IPv4"),Child,net_server=str(16),Child,fieldlabel("UDP port"),Child,net_port=str(6),End),
  Child,net_tcp_group=ui_section("TCP/IP",ColGroup(2),UI_CARD,
  Child,fieldlabel("Addressing"),Child,HGroup,Child,net_mode=cycle(net_modes),Child,HSpace(0),End,Child,fieldlabel("Hostname"),Child,net_name=str(32),
@@ -70,7 +71,8 @@ static Object *network_page(void){return VGroup,Child,ui_pages(net_tabs,PageGrou
  Child,fieldlabel("NAT gateway"),Child,net_gateway=str(16),Child,fieldlabel("Upstream DNS"),Child,net_dns=str(16),
  Child,fieldlabel("MTU"),Child,net_mtu=str(5),Child,fieldlabel("DHCP retries"),Child,net_retries=str(3),
  Child,fieldlabel("Timeout (s)"),Child,net_timeout=str(3),Child,label(""),Child,HGroup,Child,net_button("Defaults",ID_NET_DEFAULT),Child,HSpace(0),End,End),
- Child,label("Uses Roadshow. IPX requires a DOSBox IPXNET relay server."),
+ End,
+ Child,label("Roadshow required. IPX uses an IPXNET relay."),
  Child,HGroup,Child,net_button("Open network terminal",ID_NET_CONNECT),Child,net_renew=net_button("Renew DHCP",ID_NET_RENEW),Child,net_release=net_button("Release saved lease",ID_NET_RELEASE),Child,HSpace(0),End,Child,VSpace(0),End,
  Child,VGroup,Child,net_nic_label=label("NE2000  |  I/O 0x300  |  IRQ 3  |  MAC 02:5A:5A:00:00:01"),
  Child,net_status=label("Idle"),Child,ListviewObject,MUIA_Listview_List,net_details=ListObject,MUIA_Font,ui_font(),ReadListFrame,MUIA_List_ConstructHook,MUIV_List_ConstructHook_String,MUIA_List_DestructHook,MUIV_List_DestructHook_String,End,End,

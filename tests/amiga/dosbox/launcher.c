@@ -3,7 +3,7 @@
 #include <unistd.h>
 #include "model.h"
 #include "shared_drive.h"
-int main(void){struct dl_session s,t;static struct dl_library a,b;char tmp[]="/tmp/zzdos-launcher-XXXXXX",q[100],out[DL_TEXT];int fd=mkstemp(tmp);FILE*f;size_t n;assert(fd>=0);close(fd);
+int main(void){struct dl_session s,t;static struct dl_library a,b;char tmp[]="/tmp/zzdos-launcher-XXXXXX",q[100],out[DL_TEXT];int fd=mkstemp(tmp);FILE*f;size_t n;assert(dl_reserve(&a,8));assert(fd>=0);close(fd);
  {struct dl_profile p;
   assert(dl_shared_profile(&p,"USB0:DOSSHARE","USB SD drive"));
   assert(p.system==0&&p.category==DL_OS&&!*p.program&&!*p.image&&p.memory==8);
@@ -57,7 +57,7 @@ int main(void){struct dl_session s,t;static struct dl_library a,b;char tmp[]="/t
  for(unsigned i=0;i<2;i++){dl_profile_default(&a.p[i]);strcpy(a.p[i].title,i?"Masked":"Normal");strcpy(a.p[i].drive,"RAM:Test");a.p[i].display=1;}
  assert(!a.p[0].scanlines);a.p[1].scanlines=1;
  assert(dl_library_write(tmp,&a)&&dl_library_read(tmp,&b));
- assert(!memcmp(&a,&b,sizeof(a)));
+ assert(a.count==b.count&&a.last==b.last&&!memcmp(a.p,b.p,a.count*sizeof(*a.p)));
  assert(!dl_scanlines_active(&b.p[0])&&dl_scanlines_active(&b.p[1]));
  b.p[1].display=0;assert(!dl_scanlines_active(&b.p[1]));b.p[1].display=1;b.p[1].fps=1;assert(!dl_scanlines_active(&b.p[1]));b.p[1].fps=0;assert(dl_scanlines_active(&b.p[1]));
  a.p[1].scanlines=4;assert(!dl_library_write(tmp,&a));a.p[1].scanlines=1;
@@ -136,12 +136,12 @@ int main(void){struct dl_session s,t;static struct dl_library a,b;char tmp[]="/t
  a.p[0].system=3;assert(dl_library_write(tmp,&a)&&dl_library_read(tmp,&b)&&!memcmp(&a.p[0],&b.p[0],sizeof(a.p[0])));
  *a.p[0].image=0;assert(!dl_library_write(tmp,&a));
  /* Large libraries retain every profile and category index beyond the old 32 limit. */
- memset(&a,0,sizeof(a));a.count=DL_MAX;a.last=DL_MAX-1;
- for(unsigned i=0;i<DL_MAX;i++){dl_profile_default(&a.p[i]);snprintf(a.p[i].title,sizeof(a.p[i].title),"Program %u",i);strcpy(a.p[i].drive,"Games:Test");a.p[i].category=i%DL_CATEGORIES;}
- assert(dl_library_write(tmp,&a)&&dl_library_read(tmp,&b)&&!memcmp(&a,&b,sizeof(a)));
- assert(dl_category_index(&b,(DL_MAX-1)%DL_CATEGORIES,(DL_MAX-1)/DL_CATEGORIES)==DL_MAX-1);
- a.count=DL_MAX+1;assert(!dl_library_write(tmp,&a));
- f=fopen(tmp,"w");fprintf(f,"ZZDOSLIB13\n%u 0\n",DL_MAX+1);fclose(f);assert(!dl_library_read(tmp,&b));
+ enum {TEST_ROWS=1025};dl_free(&a);assert(dl_reserve(&a,TEST_ROWS));a.count=TEST_ROWS;a.last=TEST_ROWS-1;
+ for(unsigned i=0;i<TEST_ROWS;i++){dl_profile_default(&a.p[i]);snprintf(a.p[i].title,sizeof(a.p[i].title),"Program %u",i);strcpy(a.p[i].drive,"Games:Test");a.p[i].category=i%DL_CATEGORIES;}
+ assert(dl_library_write(tmp,&a)&&dl_library_read(tmp,&b)&&a.count==b.count&&a.last==b.last&&!memcmp(a.p,b.p,a.count*sizeof(*a.p)));
+ assert(dl_category_index(&b,(TEST_ROWS-1)%DL_CATEGORIES,(TEST_ROWS-1)/DL_CATEGORIES)==TEST_ROWS-1);
+ a.count=TEST_ROWS+1;assert(!dl_library_write(tmp,&a));
+ f=fopen(tmp,"w");fprintf(f,"ZZDOSLIB13\n%u 0\n",TEST_ROWS+1);fclose(f);assert(!dl_library_read(tmp,&b));
  /* v15 compatibility preferences round-trip and choose the dedicated player. */
  a.count=1;a.last=0;a.p[0].ems=a.p[0].sound=1;
  assert(dl_library_write(tmp,&a)&&dl_library_read(tmp,&b)&&b.p[0].ems==1&&b.p[0].sound==1);
@@ -173,11 +173,16 @@ int main(void){struct dl_session s,t;static struct dl_library a,b;char tmp[]="/t
  assert(strstr(dl_hardware_args(&a.p[0]),"--serial device")&&strstr(dl_hardware_args(&a.p[0]),"--serial-device serialpl2303.device --serial-line 2,19200,7,2,2,1"));
  strcpy(a.p[0].serial.device,"bad.device\nExecute bad");assert(!dl_library_write(tmp,&a));
  dl_profile_default(&a.p[0]);strcpy(a.p[0].title,"Cycles");strcpy(a.p[0].drive,"RAM:Test");a.count=1;a.last=0;
- {const unsigned expected[]={1000,3000,6000,10000,60000,100000};for(unsigned i=0;i<6;i++){
+ {const unsigned expected[]={1000,3000,6000,10000,60000,100000,12000,15000,20000};
+ assert(DL_SPEED_COUNT==sizeof(expected)/sizeof(expected[0]));
+ for(unsigned i=0;i<DL_SPEED_COUNT;i++){
+  assert(dl_speed_id(dl_speed_row(i))==i);
+  if(i)assert(expected[dl_speed_id(i-1)]<expected[dl_speed_id(i)]);
   a.p[0].speed=i;assert(dl_profile_cycles(&a.p[0])==expected[i]);
   assert(dl_library_write(tmp,&a)&&dl_library_read(tmp,&b)&&dl_profile_cycles(&b.p[0])==expected[i]);
+  assert(!strcmp(dl_profile_player(&b.p[0]),expected[i]>10000?"ZZDosBox-Expanded":"ZZDosBox"));
   dl_defaults(&s);strcpy(s.drive,"RAM:Test");s.cycles=dl_profile_cycles(&b.p[0]);
   assert(dl_session_write(tmp,&s)&&dl_session_read(tmp,&t)&&t.cycles==expected[i]);
  }}
- a.p[0].speed=6;assert(!dl_library_write(tmp,&a)&&!dl_profile_cycles(&a.p[0]));
+ a.p[0].speed=DL_SPEED_COUNT;assert(!dl_library_write(tmp,&a)&&!dl_profile_cycles(&a.p[0]));
  unlink(tmp);puts("PASS profiles/sessions, adapter/colour/renderer migration and validation");return 0;}

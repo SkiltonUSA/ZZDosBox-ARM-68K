@@ -1,6 +1,6 @@
 # ZZDosBox remaining work
 
-Current release: **1.0.4 Beta**. [Release notes](release-notes.md).
+Current release: **1.0.7 Beta**. [Release notes](release-notes.md).
 
 ## Active work
 

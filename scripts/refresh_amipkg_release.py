@@ -87,6 +87,18 @@ def distribution_documents(repo):
     return {'readme.txt': readme, 'licence.txt': licence, 'about.txt': about}
 
 
+def demo_defaults():
+    """Create the three redistributable profiles without reading a live library."""
+    root = Path(__file__).resolve().parents[1]
+    with tempfile.TemporaryDirectory() as temp:
+        program = Path(temp) / 'profiles'
+        config = Path(temp) / 'Launcher.cfg'
+        subprocess.run(['cc', '-std=c99', '-I.', 'scripts/dosbox_demo_profiles.c',
+                        '-o', str(program)], cwd=root, check=True)
+        subprocess.run([str(program), str(config), 'demos'], check=True)
+        return config.read_bytes()
+
+
 def refresh(spec, key, signer, lha, output):
     import sys
     documents = distribution_documents(Path(__file__).resolve().parents[1])
@@ -142,6 +154,11 @@ def refresh(spec, key, signer, lha, output):
                     raise ValueError('Personal data in replacement: ' + name)
                 files[name] = data
                 replaced.add((ident, name))
+            if ident == 'zzdosbox-demos' and 'demo_defaults_sha256' in spec:
+                seed = demo_defaults()
+                if sha(seed) != spec['demo_defaults_sha256']:
+                    raise ValueError('Generated demo profiles differ from the build record')
+                files['Demos/DemoDefaults/Launcher.cfg'] = seed
             # Rebuild existing per-drawer file indexes after replacing binaries.
             for name in list(files):
                 if PurePosixPath(name).name not in ('SHA256SUMS', 'SHA256SUMS.json'):

@@ -107,6 +107,7 @@ static int seed(const char *dest,int demos){
     memset(&library,0,sizeof(library));
     if(exists(cfg)&&!dl_library_read(cfg,&library)){puts("Existing library is unreadable; preserved without changes.");return 10;}
     if(!exists(cfg)&&!demos){
+        if(!dl_reserve(&library,library.count+1))return 10;
         struct dl_profile *profile=&library.p[library.count++];dl_profile_default(profile);
         strcpy(profile->title,"DOS prompt");profile->category=DL_OS;
         if(!join(profile->drive,sizeof profile->drive,dest,"Drives/C"))return 10;changed=1;
@@ -118,7 +119,7 @@ static int seed(const char *dest,int demos){
             char name[128];snprintf(name,sizeof name,"%s",(const char*)FilePart(defaults.p[i].drive));
             if(!join(defaults.p[i].drive,sizeof defaults.p[i].drive,games,name))return 10;
             for(j=0;j<library.count;j++)if(!stricmp(library.p[j].drive,defaults.p[i].drive)&&!stricmp(library.p[j].program,defaults.p[i].program))break;
-            if(j==library.count){if(library.count==DL_MAX){puts("Library full; existing entries preserved.");return 10;}library.p[library.count++]=defaults.p[i];changed=1;}
+            if(j==library.count){if(!dl_reserve(&library,library.count+1)){puts("Not enough RAM. Existing entries preserved.");return 10;}library.p[library.count++]=defaults.p[i];changed=1;}
         }
     }
     if(exists(cfg)&&!changed){puts("Existing launcher library preserved.");return 0;}

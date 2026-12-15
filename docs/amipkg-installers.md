@@ -1,12 +1,12 @@
 # AmiPkg installers
 
-[Download 1.0.5 Beta](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/tag/v1.0.5-beta). Both editions contain the same
+[Download 1.0.7 Beta](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/tag/v1.0.7-beta). Both editions contain the same
 launcher, emulator runtimes, utilities and compatibility database.
 
 | Edition | Size | Library | Audio requirement |
 | --- | --- | --- | --- |
-| Standard | See release assets | DOS prompt; add your own games and applications | AHI checked, but sound-off use is allowed |
-| With Demos | See release assets | Corridor 7, Doom 1.9 shareware and King's Quest VII Demo, with tested profiles | AHI v4+, output drivers and accessible unit 0 |
+| Standard | 7.4 MiB | DOS prompt; add your own games and applications | AHI checked, but sound-off use is allowed |
+| With Demos | 23.1 MiB | Corridor 7, Doom 1.9 shareware and King's Quest VII Demo, with tested profiles | AHI v4+, output drivers and accessible unit 0 |
 
 With Demos is a complete installer; Standard is not needed first. King's Quest
 VII is a non-interactive promotional demo. Neither edition includes Microsoft
@@ -26,17 +26,15 @@ No network connection, Microsoft operating system or Mac is required.
 
 ## Launcher and folder layout
 
-Both editions include the 1.0.5 Beta launcher: library categories,
-compact settings tabs, an [i] About button and scrolling status history.
-Settings use the full content area, with clean page switching and scrollbars
-when needed. Both 640×480 and 1024×768 window budgets passed all thirteen pages,
-scrolling and resize checks on the Amiga without changing Workbench resolution.
+Both editions include the [1.0.7 Beta Library](amiga-dosbox-launcher-navigation.md).
+New Corridor 7 entries use S3 / VESA and Adaptive. Existing entries keep their settings.
+Back up Config before downgrading. Older launchers can reject larger libraries or the new cycle choices.
 Emulator runtimes and demo media are retained from the recorded 1.0.3 package.
 Run Install against the existing destination to upgrade. Configuration is in
 `Config`, players in `Runtime`, and guides in `Docs`. Only the launcher, readme
 and licence are top-level files. See the [folder layout and migration guide](installation-layout.md).
 
-The Disks page adds shared USB/SD folders. DOS → CD-ROM selects mounted
+Drives & media adds shared USB/SD folders. Its CD-ROM page selects mounted
 IDE/ATAPI, SCSI and USB data CDs. See the [shared-drive guide](amiga-dosbox-shared-drives.md).
 
 ## Dependency checks

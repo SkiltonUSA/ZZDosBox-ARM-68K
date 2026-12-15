@@ -25,7 +25,7 @@ if a.launcher:
  data=a.launcher.read_bytes();assert version.encode() in data,'Binary version mismatch'
  assert hashlib.sha256(data).hexdigest()==record['launcher_sha256'],'Binary is not recorded release build'
 if a.installer:
- from refresh_amipkg_release import read_lha,distribution_documents
+ from refresh_amipkg_release import read_lha,distribution_documents,demo_defaults
  outer=read_lha(a.installer.read_bytes())
  catpath=next(n for n in outer if n.endswith('/Repository/packages.json'))
  cat=json.loads(outer[catpath]);payload={}
@@ -46,6 +46,13 @@ if a.installer:
  assert len(payload)==len({n.lower() for n in payload}), 'Case-insensitive duplicate path'
  assert sum(hashlib.sha256(b).hexdigest()==record['launcher_sha256'] for b in payload.values())==1, 'Duplicate launcher location'
  if member=='Core/ZZDosBox':
+  for path,digest in record['retained_executables'].items():
+   assert hashlib.sha256(payload[path]).hexdigest()==digest, 'Unexpected runtime change: '+path
+  seed='Demos/DemoDefaults/Launcher.cfg'
+  if 'zzdosbox-demos' in [pkg['id'] for pkg in cat['packages']]:
+   assert payload[seed]==demo_defaults(), 'Unexpected demo profiles'
+  else:
+   assert seed not in payload, 'Demo defaults in Standard installer'
   allowed={'ZZDosBox','ZZDosBox.info','readme.txt','licence.txt'}
   assert all(n[5:] in allowed for n in payload if n.startswith('Core/') and '/' not in n[5:]), 'Unexpected top-level application file'
   assert not any(n.startswith('Core/PC/') for n in payload), 'Legacy PC drawer in package'

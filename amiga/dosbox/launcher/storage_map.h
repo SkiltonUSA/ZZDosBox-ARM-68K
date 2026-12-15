@@ -39,12 +39,5 @@ static int dl_relocate_conf_line(char *out,size_t cap,const char *line,const cha
 unchanged:
  if(strlen(line)>=cap)return -1;strcpy(out,line);return 0;
 }
-static void dl_snapshot_key(const struct dl_profile *p,char *out){
- const char *parts[]={p->drive,p->program,p->image};uint32_t a=2166136261u,b=5381u;
- for(unsigned i=0;i<3;i++){const unsigned char *s=(const unsigned char*)parts[i];unsigned c;
-  do{c=*s++;if(c>='A'&&c<='Z')c+='a'-'A';a=(a^c)*16777619u;b=(b*33u)^c;}while(c);
- }
- a=(a^p->system)*16777619u;b=(b*33u)^p->system;
- snprintf(out,48,"%08lx%08lx.ppm",(unsigned long)a,(unsigned long)b);
-}
+#include "profile_key.h"
 #endif

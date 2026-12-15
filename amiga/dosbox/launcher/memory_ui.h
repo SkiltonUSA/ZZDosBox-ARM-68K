@@ -174,7 +174,13 @@ static LONG player_run(const char *command,BPTR log){
   if(interactive&&!network_running&&!finished&&!mem_busy&&val(mem_watch,MUIA_Selected)&&++ticks>=12){ticks=0;mem_read_page(0);}
   if(!finished||mem_busy||network_busy)Delay(1);
  }
- if(capture_command)FreeVec(capture_command);snapshot_refresh();
+ if(capture_command)FreeVec(capture_command);
+ if(mem_job.result==0&&selected>=0){
+  library.p[selected].recent=++recent_sequence;
+  if(!picks_save())note("Could not save play history.");
+  if(order==DL_RECENT)library_filter(filter_group);
+ }
+ snapshot_refresh();
  loading_end();set(win,MUIA_Window_Open,TRUE);
  set(navigation_view,MUIA_Disabled,FALSE);DeleteMsgPort(done);network_live_end();set(mem_state,MUIA_Text_Contents,(ULONG)"Session ended.");return mem_job.result;
 }

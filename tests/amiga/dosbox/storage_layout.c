@@ -25,7 +25,7 @@ int main(int argc,char **argv){
  strcpy(path,"Work:ZZDosBox/PC/Applications");assert(dl_relocate(path,8,"Work:ZZDosBox")==-1);
  assert(!strcmp(path,"Work:ZZDosBox/PC/Applications"));
  if(argc==4){
-  assert(dl_library_read(argv[1],&original));changed=original;
+  assert(dl_library_read(argv[1],&original));assert(dl_library_read(argv[1],&changed));
   for(unsigned i=0;i<changed.count;i++){
    struct dl_profile *p=&changed.p[i];char *fields[]={p->drive,p->auto_file,p->config_file,p->cd_path};
    for(unsigned j=0;j<4;j++)assert(dl_relocate(fields[j],DL_PATH,argv[2])>=0);

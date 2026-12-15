@@ -4,7 +4,7 @@
 #endif
 static void layout_pump(void){
  ULONG signals;unsigned i;
- for(i=0;i<12;i++){DoMethod(app,MUIM_Application_NewInput,(ULONG)&signals);ui_scroll_update();Delay(1);}
+ for(i=0;i<12;i++){DoMethod(app,MUIM_Application_NewInput,(ULONG)&signals);shot_poll();ui_scroll_update();Delay(1);}
 }
 #ifdef ZZ_UI_GALLERY
 #include "launcher_gallery.h"
@@ -31,6 +31,8 @@ static int layout_probe(void){
   for(unsigned i=0;i<PAGE_COUNT;i++)if(!!val(ui_scroll_objects[i].group,MUIA_ShowMe)!=(i==page))errors++;
   if(page==PAGE_CPU&&_mwidth(cpu_model)>260)errors++;
   printf("PAGE %u %s viewport %ld x %ld content %lu x %lu\n",page,sections[page],(long)_mwidth(virt),(long)_mheight(virt),(unsigned long)val(virt,MUIA_Virtgroup_Width),(unsigned long)val(virt,MUIA_Virtgroup_Height));
+  if(page==PAGE_LOAD&&((ULONG)_mwidth(virt)<val(virt,MUIA_Virtgroup_Width)||
+     (ULONG)_mheight(virt)<val(virt,MUIA_Virtgroup_Height)))errors++;
   if(_mwidth(virt)<180||_mheight(virt)<100)errors++;
   SetAttrs(virt,MUIA_Virtgroup_Left,10000,MUIA_Virtgroup_Top,10000,TAG_DONE);layout_pump();
   printf("SCROLL %lu %lu\n",(unsigned long)val(virt,MUIA_Virtgroup_Left),(unsigned long)val(virt,MUIA_Virtgroup_Top));
@@ -42,8 +44,37 @@ static int layout_probe(void){
  if(loglines!=200||val(loglist,MUIA_List_Entries)!=200)errors++;
  DoMethod(loglist,MUIM_List_Clear);loglines=0;note("All settings pages checked. Ready.");
  printf("STATUS bounded history=%lu\n",(unsigned long)val(loglist,MUIA_List_Entries));
- for(unsigned i=0;i<4;i++){set(program_tabs,MUIA_Group_ActivePage,i);navigation_show(PAGE_LOAD);layout_pump();}
- set(program_tabs,MUIA_Group_ActivePage,0);
+ navigation_show(PAGE_LOAD);
+ for(unsigned i=0;i<=DL_CATEGORIES;i++){
+  library_filter(i);layout_pump();
+  if(visible.count!=val(list,MUIA_List_Entries))errors++;
+  if(visible.count&&!select_row(0))errors++;
+ }
+ SetAttrs(search_box,MUIA_NoNotify,TRUE,MUIA_String_Contents,(ULONG)"zzzz-missing-profile",TAG_DONE);
+ library_filter(0);layout_pump();
+ if(visible.count||!val(launch_button,MUIA_Disabled)||!val(delete_install,MUIA_Disabled))errors++;
+ SetAttrs(search_box,MUIA_NoNotify,TRUE,MUIA_String_Contents,(ULONG)"",TAG_DONE);
+ library_filter(0);
+ if(visible.count!=library.count)errors++;
+ if(library.count&&(!select_row(0)||selected!=dl_view_index(&visible,0)||val(launch_button,MUIA_Disabled)))errors++;
+ printf("LIBRARY filters, disabled actions and selection checked (%u profiles)\n",library.count);
+ if(library.count){
+  int n=selected;
+  library_action(ID_QUICK);layout_pump();
+  if(active_page!=PAGE_QUICK)errors++;
+  SetAttrs(q_preset,MUIA_NoNotify,TRUE,MUIA_Cycle_Active,5,TAG_DONE);
+  library_action(ID_PRESET);
+  if(val(q_mode,MUIA_Cycle_Active)||dl_speed_id(val(q_speed,MUIA_Cycle_Active))!=7)errors++;
+  library_action(ID_BACK);layout_pump();
+  if(selected!=n||active_page!=PAGE_LOAD)errors++;
+  library_action(ID_MANAGE);layout_pump();
+  if(active_page!=PAGE_MANAGE)errors++;
+  library_action(ID_BACK);layout_pump();
+  if(selected!=n||active_page!=PAGE_LOAD)errors++;
+  if(!scan_candidate("RAM:TestFixtures","TEST.EXE")||scan_candidate("RAM:TestFixtures","SETUP.EXE")||
+     scan_candidate("RAM:TestFixtures","bad&file.com")||scan_candidate("RAM:TestFixtures","large-name.bat"))errors++;
+  printf("LIBRARY quick preset, cancel, manage, scan rules checked\n");
+ }
  /* Exercise real MUI resizing, without injecting a held mouse gesture. */
  {const unsigned widths[]={480,608,768};unsigned i;
   for(i=0;i<3;i++){
@@ -52,17 +83,20 @@ static int layout_probe(void){
    /* Intuition clamps to the font-dependent minimum. The full-size
     * font need not shrink to 480px; the supported 640px screen must fit. */
    unsigned expected=widths[i]<(unsigned)native->MinWidth?(unsigned)native->MinWidth:widths[i];
+   if(native->MaxWidth>0&&expected>(unsigned)native->MaxWidth)expected=(unsigned)native->MaxWidth;
    if((unsigned)native->Width!=expected||native->Height!=360||native->MinWidth>640)errors++;
   }
   ChangeWindowBox(native,native->LeftEdge,native->TopEdge,ui_layout.width,ui_layout.height);layout_pump();
  }
  /* Keep a real small window available for a screenshot, without mouse drags. */
- navigation_show(PAGE_LOAD);layout_pump();Delay(ZZ_UI_CAPTURE_TICKS);
+ navigation_show(PAGE_LOAD);
+ for(unsigned i=0;i<visible.count;i++)if(!strcmp(library.p[visible.index[i]].title,"Descent (shareware)")){select_row(i);break;}
+ layout_pump();Delay(ZZ_UI_CAPTURE_TICKS);
  navigation_show(PAGE_DISPLAY);layout_pump();Delay(ZZ_UI_CAPTURE_TICKS);
- {Object *splash=splash_create(1);struct Window *w=splash?(struct Window*)val(splash,MUIA_Window_Window):NULL;
+ {struct Window *w=splash_create(1);
   if(!w||w->Width>ZZ_UI_TEST_WIDTH||w->Height>ZZ_UI_TEST_HEIGHT-20)errors++;
   if(w)printf("LOADING %u x %u\n",w->Width,w->Height);
-  layout_pump();splash_close(splash);
+  layout_pump();zz_panel_close();
  }
  printf("LAYOUT %s errors=%d pages=%u\n",errors?"FAIL":"PASS",errors,page);fflush(stdout);
  return errors?20:0;

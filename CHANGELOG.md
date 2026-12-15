@@ -1,5 +1,20 @@
 # ZZDosBox changelog
 
+## 1.0.7 Beta
+
+- Find, sort, favourite and launch programs in the [Library](docs/amiga-dosbox-launcher-navigation.md). Scan a selected drawer and one level below. Add titles individually and keep recent plays in Config/Launcher.picks.
+- Use Quick settings per title. Manage separates removing a shortcut from uninstalling its files. Drives & media groups CD-ROM and disk controls.
+- Grow the library as memory permits and cache up to four previews. Ctrl+F5 still captures a screenshot manually.
+- Add 12,000, 15,000 and 20,000 fixed cycles. Back up Config before downgrading to a launcher without these choices.
+- New Corridor 7 demo profiles use S3 / VESA and Adaptive at 6,000 cycles with SB Pro 2. Existing profiles and saves are preserved. [Gameplay measurements](docs/validation/corridor7-2026-12-15/README.md).
+- Include the earlier Workbench drawer and startup panel improvements. Retain the tested emulator players. Experimental Quake JIT and automatic capture builds are excluded.
+
+## 1.0.5 Beta
+
+- Save an icons-only Workbench drawer with aligned icons and a fitted window size.
+- Paint startup and loading information in an Intuition window before loading begins; handle refresh independently of MUI.
+- Retain validated emulator players, settings and game files.
+
 ## 1.0.4 Beta
 
 - Give media folders labelled, purpose-specific icons instead of reusing the launcher logo.
@@ -502,7 +517,7 @@ then-pending release gates are superseded by the 1.0.2 release checks above.
 - Optional portable x87 in the compatibility runtime, including interpreter and ARM JIT helpers.
 - Uses A9 VFPv3 double precision with preserved firmware floating-point state; does not require a 68k FPU.
 - Native, relocated ARM-model and physical x87 fixtures pass. Full 80-bit precision is not provided.
-- See the [x87 report](../../docs/amiga-dosbox-x87.md) for scope and game results.
+- See the [x87 report](docs/amiga-dosbox-x87.md) for scope and game results.
 
 ## 0.20.1-dev — Audio choices and file dates
 
@@ -921,7 +936,7 @@ then-pending release gates are superseded by the 1.0.2 release checks above.
 - Source restored to the first tested variant. Installed runtimes unchanged.
 - Keep Settings choices Direct / OpenGL (experimental), saved per program.
 
-[Test and failure record](../records/2026-10-14/dosbox-gl-direct/method.md).
+[Test and failure record](amiga/records/2026-10-14/dosbox-gl-direct/method.md).
 
 ## Adaptive presentation experiment (now optional in MUI)
 

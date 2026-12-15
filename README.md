@@ -1,14 +1,38 @@
-# ZZDosBox — 1.0.5 Beta
+# ZZDosBox — 1.0.7 Beta
 
 <!-- current-release -->
 
-**1.0.5 Beta:** readable native launch panels and a fitted Workbench drawer, with aligned media/document icons. Settings, logs and runtime files have dedicated folders. Existing libraries and saves are preserved by the [layout upgrade](docs/installation-layout.md). Media folders have distinct, labelled icons.
+**DOSBox for AmigaOS and the ZZ9000 Cortex-A9**. Search the Library, pin favourites, scan a drawer for programs and change settings per game. The demo edition adds a faster Corridor 7 profile.
 
+[Standard installer](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/download/v1.0.7-beta/ZZDosBox-1.0.7-beta-standard-amipkg.lha) · [With Demos](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/download/v1.0.7-beta/ZZDosBox-1.0.7-beta-demos-amipkg.lha) · [Installation](docs/amipkg-installers.md) · [Changes](docs/release-notes.md) · [Library guide](docs/amiga-dosbox-launcher-navigation.md)
 
-[Remaining work and validation limits](docs/remaining-work.md). Historical results retain their tested build labels.
-## Current release — 1.0.5 Beta
+## Corridor 7 on the A4000TX
 
-[Download the AmiPkg installer](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/tag/v1.0.5-beta) · [Changes and installation](docs/release-notes.md) · [Validation](docs/validation/launcher-1.0.5/README.md)
+| VGA · Normal | S3 / VESA · Adaptive |
+| --- | --- |
+| ![Corridor 7 mission with the previous VGA profile](docs/validation/corridor7-2026-12-15/vga-normal.png) | ![Corridor 7 mission with the new S3 profile](docs/validation/corridor7-2026-12-15/s3-adaptive.png) |
+| 58.0% of real time | 89.8% and 90.1% of real time |
+
+On the ZZ9000 at 800 MHz, ten seconds of scripted gameplay took **11.1 seconds** with the new profile, down from 17.2 seconds. That gives about **55% more emulated game time per second**. Late audio submissions dropped by about 80% across the test sessions. These results measure game speed. Audible quality still needs a listening check.
+
+New demo installs use **S3 / VESA**, **Adaptive**, 6,000 fixed cycles, 8 MB, EMS, SB Pro 2 and a 640 × 480 window. Upgrades keep existing profiles. Select Corridor 7, open Display, change Video adapter and Presentation, then choose Save settings.
+
+<details>
+<summary>Lower cycle settings and gameplay captures</summary>
+
+| S3 / VESA at 5,000 cycles | VGA at 3,000 cycles |
+| --- | --- |
+| ![Corridor 7 with S3 and 5000 cycles](docs/validation/corridor7-2026-12-15/s3-5000.png) | ![Corridor 7 with VGA and 3000 cycles](docs/validation/corridor7-2026-12-15/vga-3000.png) |
+
+Both trials started at 6,000 cycles and switched in the mission. At 5,000, S3 reached 97.2% of real time with fewer display page changes. Try Ctrl + minus twice during play. The bundled profile keeps 6,000 because the display changed pages more often in that test.
+
+</details>
+
+[Measurements and limits](docs/validation/corridor7-2026-12-15/README.md) · [Test results](docs/validation/corridor7-2026-12-15/runs.csv) · [Remaining work](docs/remaining-work.md)
+
+## Current release — 1.0.7 Beta
+
+[Release and downloads](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/tag/v1.0.7-beta) · [Build identities](docs/installer-refresh-inputs.json) · [Release process](docs/release-process.md)
 
 - **Launcher:** readable headings, full-width pages and scrollbars only when needed.
 - **Installation:** open `ZZDosBox` at the top level; `Config/` holds launcher settings.
@@ -24,7 +48,7 @@ network JIT, software-OpenGL and Windows players calibrate presentation timing f
 their earlier builds; use 666.7 MHz for their timing measurements.
 [Runtime identities and release checks](docs/runtime-clock/release-1.0.2/README.md).
 
-**DOSBox for AmigaOS and the ZZ9000 Cortex-A9**, based on
+ZZDosBox is based on
 [dosbox-libretro](https://github.com/libretro/dosbox-libretro).
 The ARM runs the emulated PC; the 68K handles the MUI interface, AmigaOS services
 and display coordination through [Xanxi's XACP platform](https://github.com/Xanxi-Amiga/XACP-ZZ9000).
@@ -51,6 +75,8 @@ Historical candidate measurements retain their tested build identities.
 [JIT/x87 compatibility checks](docs/validation/smc-fpu/README.md): page-crossing
 aliased code writes and rounding/state restoration pass in the ARM instruction
 model and on physical hardware at 800 MHz, with clean teardown.
+
+[Quake paging experiments](docs/validation/quake-paging/README.md) cover interpreter fetch and register blocks. The published installers retain the previous players.
 
 **Paged JIT and save states:** bounded register-block candidates and coordinated real-mode
 CPU/x87 checkpoints are under test, including atomic malformed-state rejection.
@@ -87,7 +113,7 @@ this synthetic result does not predict GTA performance.
   commits: **56.88 FPS at 320×240 (+4.56%)** and **47.24 FPS at 640×480 (+3.79%)**
   in matched hardware tests. A longer VGA run confirms the gain. These remain
   synthetic offscreen results; the released player is unchanged.
-- The current 1.0.5 Beta release does not include this experimental firmware.
+- The current 1.0.7 Beta release does not include this experimental firmware.
 
 **Retained GTA baseline: 7.59 FPS** in the experimental Glide-to-RasterIX build.
 NEON copying from the completed readback channel reduced readback time by
@@ -110,20 +136,20 @@ the default is unchanged.
 [XACP rebuild guide](docs/xacp-firmware-rebuild.md).
 
 **Launcher — shared drives and Workbench CDs.**
-[Download the current installers](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/tag/v1.0.5-beta) ·
+[Download the current installers](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/tag/v1.0.7-beta) ·
 [Navigation guide](docs/amiga-dosbox-launcher-navigation.md).
 
-- Library categories on the left; compact settings tabs across the top.
-- Ports groups Network, Serial I/O and Joystick; Tools groups Developer and Compatibility.
+- Library filters across the top and settings pages in the sidebar.
+- Advanced groups Network, Serial I/O and Developer. Joystick and Compatibility have separate pages.
 - **[i] About** opens credits and the changelog.
 - Scrolling status history keeps the latest 200 messages, with **Clear**.
 - Full-page settings forms; scrollbars appear when needed and compact layouts support 640×480.
 - **USB/SD shared drives:** choose a mounted Amiga volume or folder as DOS `C:`, add it under OS, and transfer files through Workbench. [Guide](docs/amiga-dosbox-shared-drives.md).
 
-Both [1.0.5 Beta installers](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/tag/v1.0.5-beta) include this launcher.
+Both [1.0.7 Beta installers](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/tag/v1.0.7-beta) include this launcher.
 Existing profiles are preserved. The seven calibrated players are rebuilt at 1.0.2;
 [retained runtime identities](docs/runtime-clock/release-1.0.2/payload-identities.json) are recorded separately.
-**Workbench CDs:** DOS → CD-ROM → Use Workbench CD selects a mounted ISO9660 data disc as read-only DOS D:, including IDE/ATAPI, SCSI and USB drives through their installed AmigaOS drivers.
+**Workbench CDs:** Drives & media → CD-ROM → Use Workbench CD selects a mounted ISO9660 data disc as read-only DOS D:, including IDE/ATAPI, SCSI and USB drives through their installed AmigaOS drivers.
 
 **Descent startup fix:** corrected DOS temporary-file errors and an ARM JIT
 lookahead bug. DOS/32A provides the working Descent launch path; first-level
@@ -137,9 +163,12 @@ rendering and controls were verified on the Amiga.
 | --- | --- |
 | ![Descent running fullscreen on the A4000TX and ZZ9000](docs/screenshots/descent-gameplay.png) | **Before: 4.47 FPS** — VGA, 6,000 cycles<br><br>**After: 8.63 FPS** — S3/VESA, 10,000 cycles<br><br>**+93.3%** at unchanged custom detail<br><br>Both fullscreen with adaptive presentation. |
 
-Actual rendered frames, measured over 30 seconds in the same starting room,
-sound off. Screenshot captured from the installed player after tuning;
-measurements were taken separately.
+The table shows the October 2026 comparison with sound off. In December,
+a separate 800 MHz diagnostic build reached **10.47 FPS at 12,000 cycles**
+with 97.54% guest speed. At 15,000 cycles it reached 11.13 FPS but guest
+speed fell to 81.89%. With SB Pro 2, **10,000 cycles** kept game time closer to real
+time (98.86%, 7.97 FPS) than 12,000 (90.12%, 8.87 FPS).
+Each December sample covered 30 seconds in the starting room.
 [Measurements and settings](docs/amiga-dosbox-descent-performance.md).
 
 **Duke Nukem 3D on the A4000TX / ZZ9000**
@@ -156,8 +185,8 @@ performance remains below smooth gameplay.
 [Method and evidence](docs/amiga-dosbox-duke-performance.md).
 
 **CPU cycle settings:** open **CPU & memory**, choose **Fixed** cycle control,
-then select **1,000, 3,000, 6,000, 10,000, 60,000 or 100,000** cycles and save
-settings for the selected program. The two highest choices automatically use
+then select **1,000, 3,000, 6,000, 10,000, 12,000, 15,000, 20,000, 60,000 or 100,000** cycles and save
+settings for the selected program. Choices above 10,000 automatically use
 the Expanded runtime. A `cycles=` override in **Developer → dosbox.conf** takes
 precedence. Auto and Max remain available for automatic cycle adjustment.
 These values control the emulated CPU budget, not the ARM clock frequency.
@@ -174,7 +203,7 @@ These values control the emulated CPU budget, not the ARM clock frequency.
 
 Thirty-second opening-level samples at 320×200, S3/VESA, Adaptive presentation
 and SB16 sound/music enabled. These are rendered game frames, not display refresh
-rates. 20,000 and 80,000 were benchmark configurations; they are not launcher presets.
+rates. 20,000 is now a launcher preset. 80,000 remains a benchmark setting.
 
 **More cycles do not mean faster gameplay:** at 100,000, the game clock runs at
 about 15% of real time and approximately 99.5% of audio-buffer links are late.
@@ -190,7 +219,9 @@ settings has not been verified.
 Expanded supports up to 32 MiB guest RAM in a 64 MiB owned allocation;
 Compat and Net-JIT use 32 MiB allocations. Paging JIT remains off by default.
 
-This is development software. Builds and research artifacts are kept separately:
+### Historical builds and experiments
+
+Use the installers above for 1.0.7 Beta. These earlier builds document specific tests.
 
 - [Launcher 0.19.12-dev candidate](artifacts/development/launcher-0.19.12): keeps the loading
   panel visible until the player display opens; adds Rename/Delete, mounted images in OS,
@@ -202,7 +233,7 @@ This is development software. Builds and research artifacts are kept separately:
   optional guest networking through the existing Amiga connection.
 - [Console synchronization candidate](artifacts/experiments/console-sync):
   tested in Amiga RAM; not a replacement for the measured default runtime.
-- [Current measured Direct runtime](artifacts/development/pic-vfp): ARMv7 JIT,
+- [Earlier measured Direct runtime](artifacts/development/pic-vfp): ARMv7 JIT,
   4 MiB code cache, NEON pixels and VFP event scheduling.
 - [Windows/mouse development build](artifacts/development/mouse): Windows for
   Workgroups 3.11, DOS mouse and PS/2 input validation.
@@ -215,18 +246,18 @@ Disk formats: [IMG versus VHD](docs/amiga-dosbox-disk-images.md).
 
 ## Features
 
-Features below span the **1.0 Beta launcher source** and its separate DOS,
+Features below span the **1.0.7 Beta launcher** and its separate DOS,
 Windows, network and developer runtimes. Experimental features are labelled;
 not every combination is supported.
 
 | Area | Features |
 |---|---|
-| Native launcher | MUI 3.8+ ZZ8-Bit-style category column and compact settings tabs, screen-aware layout with scrollbars only when needed, 200-message status history, persistent settings, About/credits and scrollable changelog, ZZDosBox branding, startup logo, loading screen held until display handoff, shortcut reminders and footer revision. |
-| Program library | Up to 256 profiles; All, Games, Applications and OS lists; add/rename entries, confirmed deletion of dedicated game/app folders, protected OS/shared disks, category tags and per-program settings. Up/Down selection and letter/number jump in the focused list. |
+| Native launcher | MUI 3.8+ navigation sidebar and compact settings tabs, screen-aware layout with scrollbars only when needed, 200-message status history, persistent settings, About/credits and scrollable changelog, ZZDosBox branding, startup logo, loading screen held until display handoff, shortcut reminders and footer revision. |
+| Program library | Memory-limited profiles, search, favourites, recent plays and manual folder scanning. All, Games, Applications and OS lists; add/rename entries, confirmed deletion of dedicated game/app folders, protected OS/shared disks, category tags and per-program settings. Up/Down selection and letter/number jump in the focused list. |
 | DOS environments | Embedded DOSBox DOS 5 without installation disks; optional booted MS-DOS 6.22 from the user's installation. |
 | Execution | 386-class, 32-bit x86 emulation; ARMv7 dynamic recompiler with 4 MiB code cache for DOS; separate interpreter and paging-guarded Windows builds. |
 | Guest FPU — experimental | [Portable x87](docs/amiga-dosbox-x87.md) in the EMS/Sound Blaster Compat runtime; A9 VFP double-precision helpers, no 68k FPU requirement. Not full 80-bit precision. |
-| CPU and memory | 386/486/Pentium models; 1–32 MiB guest RAM; fixed (1,000/3,000/6,000/10,000/60,000/100,000), Auto or Max cycles; live adjustment and timed/normal sessions. Expanded runtime required for the new options; limits are not hardware-speed claims. |
+| CPU and memory | 386/486/Pentium models; 1–32 MiB guest RAM; fixed (1,000/3,000/6,000/10,000/12,000/15,000/20,000/60,000/100,000), Auto or Max cycles; live adjustment and timed/normal sessions. Expanded runtime required for the new options; limits are not hardware-speed claims. |
 | Windows/protected mode | Windows for Workgroups 3.11 tested; 386 paging, nested page-fault recovery, sparse mappings, A20 handling and BIOS/VGA ROM write protection. |
 | DOS terminal | Open terminal, run a command or batch file, text/background colours and a versioned welcome screen. |
 | Startup files | AUTOEXEC.BAT and CONFIG.SYS editors; Default/Edited/File selection, import/export and recovery of temporary booted-DOS edits. |
@@ -289,10 +320,17 @@ both effects together. Software scanlines affect this emulator’s image only.
 
 ## Launcher screenshots
 
-The **1.0.4 Beta** interface, captured on the A4000TX.
-Expand a section to view its settings.
+Library and Manage on the A4000TX, captured during 1.0.7-dev testing.
 
-<details open>
+| Library | Manage program |
+| --- | --- |
+| ![Searchable Library and game preview](docs/validation/launcher-1.0.7-dev/library.png) | ![Manage program with separate removal and uninstall actions](docs/validation/launcher-1.0.7-dev/manage.png) |
+
+### Earlier interface
+
+The following **1.0.4 Beta** captures show the earlier navigation.
+
+<details>
 <summary>Library</summary>
 
 ![ZZDosBox — Load program](docs/screenshots/launcher/library.png)
@@ -701,12 +739,12 @@ A9 timings; instruction-model timing is not hardware performance evidence.
 
 ## Offline installers
 
-[**Download ZZDosBox 1.0.5 Beta**](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/tag/v1.0.5-beta).
+[**Download ZZDosBox 1.0.7 Beta**](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/tag/v1.0.7-beta).
 
 | Installer | Download | Contents | AHI audio |
 | --- | --- | --- | --- |
-| [Standard](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/download/v1.0.5-beta/ZZDosBox-1.0.5-beta-standard-amipkg.lha) | 7.2 MiB | ZZDosBox; empty library for your own programs | Optional; sound-off use allowed |
-| [With Demos](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/download/v1.0.5-beta/ZZDosBox-1.0.5-beta-demos-amipkg.lha) | 23.0 MiB | Same ZZDosBox plus Corridor 7, Doom 1.9 shareware and King's Quest VII Demo | Required for supplied audio profiles |
+| [Standard](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/download/v1.0.7-beta/ZZDosBox-1.0.7-beta-standard-amipkg.lha) | 7.4 MiB | DOS prompt and tools for your own programs | Optional; sound-off use allowed |
+| [With Demos](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/download/v1.0.7-beta/ZZDosBox-1.0.7-beta-demos-amipkg.lha) | 23.1 MiB | Same ZZDosBox plus Corridor 7, Doom 1.9 shareware and King's Quest VII Demo | Required for supplied audio profiles |
 
 King's Quest VII is a non-interactive promotional demo. Both installers check
 MUI, AmigaOS libraries, Picasso96, ZZ9000 hardware and AHI. System libraries and

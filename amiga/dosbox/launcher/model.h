@@ -3,14 +3,35 @@
 #define DL_MODEL_H
 #include "session.h"
 #include "../network/config.h"
-#define DL_MAX 256
+#include <limits.h>
 enum {DL_GAMES,DL_APPLICATIONS,DL_OS,DL_CATEGORIES};
 #include "../pc/joystick_plan.h"
 #include "../pc/serial_config.h"
-struct dl_profile {struct dn_config network;struct db_serial_config serial;char serial_host[16],title[64],drive[DL_PATH],program[128],autoexec[DL_TEXT],configsys[DL_TEXT],auto_file[DL_PATH],config_file[DL_PATH],cd_path[DL_PATH],midi_port[64],image[13];unsigned joy_buttons,joy_keys[4],paged_jit,serial_mode,serial_port,expanded,cpu_model,vcpi,umb,joystick,extra_sound,cycle_mode,ems,sound,speaker,helper,edited,memory,machine,speed,fg,bg,live,display,fps,system,size,config_mode,cd_mode,midi,scanlines,presentation,monochrome,renderer,category;};
-struct dl_library {unsigned count,last;struct dl_profile p[DL_MAX];};
-enum {DL_SPEED_COUNT=6};
-static inline unsigned dl_profile_cycles(const struct dl_profile*p){static const unsigned cycles[]={1000,3000,6000,10000,60000,100000};return p->speed<DL_SPEED_COUNT?cycles[p->speed]:0;}
+struct dl_profile {unsigned favourite,recent;struct dn_config network;struct db_serial_config serial;char serial_host[16],title[64],drive[DL_PATH],program[128],autoexec[DL_TEXT],configsys[DL_TEXT],auto_file[DL_PATH],config_file[DL_PATH],cd_path[DL_PATH],midi_port[64],image[13];unsigned joy_buttons,joy_keys[4],paged_jit,serial_mode,serial_port,expanded,cpu_model,vcpi,umb,joystick,extra_sound,cycle_mode,ems,sound,speaker,helper,edited,memory,machine,speed,fg,bg,live,display,fps,system,size,config_mode,cd_mode,midi,scanlines,presentation,monochrome,renderer,category;};
+struct dl_library {unsigned count,last,capacity;struct dl_profile *p;};
+/* Grow from actual rows, never allocate from an untrusted file count. */
+static int dl_reserve(struct dl_library *m,unsigned needed){
+ if(needed<=m->capacity)return 1;
+ if(needed>INT_MAX/sizeof(*m->p))return 0;
+ unsigned cap=m->capacity?m->capacity+m->capacity/2:8;
+ if(cap<needed||cap>INT_MAX/sizeof(*m->p))cap=needed;
+ struct dl_profile *rows=realloc(m->p,cap*sizeof(*rows));
+ if(!rows)return 0;
+ m->p=rows;m->capacity=cap;
+ return 1;
+}
+static void dl_free(struct dl_library *m){free(m->p);memset(m,0,sizeof(*m));}
+/* The library stores IDs, not menu positions. Keep IDs 4 and 5 stable. */
+enum {DL_SPEED_COUNT=9};
+static inline unsigned dl_speed_id(unsigned row){
+ static const unsigned ids[DL_SPEED_COUNT]={0,1,2,3,6,7,8,4,5};
+ return row<DL_SPEED_COUNT?ids[row]:DL_SPEED_COUNT;
+}
+static inline unsigned dl_speed_row(unsigned id){
+ for(unsigned i=0;i<DL_SPEED_COUNT;i++)if(dl_speed_id(i)==id)return i;
+ return DL_SPEED_COUNT;
+}
+static inline unsigned dl_profile_cycles(const struct dl_profile*p){static const unsigned cycles[]={1000,3000,6000,10000,60000,100000,12000,15000,20000};return p->speed<DL_SPEED_COUNT?cycles[p->speed]:0;}
 static const char dl_default_autoexec[]="@echo off\npath C:\\\n";
 static const char dl_default_config[]="REM CONFIG.SYS reference only: not executed by this core\nREM DEVICE=C:\\DOS\\HIMEM.SYS\nREM DEVICE=C:\\DOS\\EMM386.EXE NOEMS\nREM DOS=HIGH,UMB\n";
 static void dl_profile_default(struct dl_profile*p){memset(p,0,sizeof(*p));dn_defaults(&p->network);db_serial_defaults(&p->serial);p->joy_buttons=2;p->joy_keys[0]=1;p->joy_keys[1]=2;p->joy_keys[2]=5;p->joy_keys[3]=6;p->serial_port=23;strcpy(p->serial_host,"127.0.0.1");strcpy(p->autoexec,dl_default_autoexec);strcpy(p->configsys,dl_default_config);p->category=DL_APPLICATIONS;p->memory=2;p->speed=1;p->fg=7;p->live=1;p->size=1;strcpy(p->midi_port,"out.0");}
@@ -57,12 +78,13 @@ static unsigned dl_legacy_category(const struct dl_profile*p){
  return DL_APPLICATIONS;
 }
 static int dl_library_read(const char*path,struct dl_library*m){
- FILE*f=fopen(path,"r");char line[160],extra;unsigned i;int ok=0,v;if(!f)return 0;memset(m,0,sizeof(*m));
+ FILE*f=fopen(path,"r");char line[160],extra;unsigned i;int ok=0,v;if(!f)return 0;dl_free(m);
  if(!dl_line(f,line,sizeof(line)))goto done;
  v=!strcmp(line,"ZZDOSLIB19")?19:!strcmp(line,"ZZDOSLIB18")?18:!strcmp(line,"ZZDOSLIB17")?17:!strcmp(line,"ZZDOSLIB16")?16:!strcmp(line,"ZZDOSLIB15")?15:!strcmp(line,"ZZDOSLIB14")?14:!strcmp(line,"ZZDOSLIB13")?13:!strcmp(line,"ZZDOSLIB12")?12:!strcmp(line,"ZZDOSLIB11")?11:!strcmp(line,"ZZDOSLIB10")?10:!strcmp(line,"ZZDOSLIB9")?9:!strcmp(line,"ZZDOSLIB8")?8:!strcmp(line,"ZZDOSLIB7")?7:!strcmp(line,"ZZDOSLIB6")?6:!strcmp(line,"ZZDOSLIB5")?5:!strcmp(line,"ZZDOSLIB4")?4:!strcmp(line,"ZZDOSLIB3")?3:!strcmp(line,"ZZDOSLIB2")?2:!strcmp(line,"ZZDOSLIB1")?1:0;
- if(!v||!dl_line(f,line,sizeof(line))||sscanf(line,"%u %u %c",&m->count,&m->last,&extra)!=2||m->count>DL_MAX||m->last>=(m->count?m->count:1))goto done;
+ if(!v||!dl_line(f,line,sizeof(line))||sscanf(line,"%u %u %c",&m->count,&m->last,&extra)!=2||m->count>INT_MAX/sizeof(*m->p)||m->last>=(m->count?m->count:1))goto done;
  for(i=0;i<m->count;i++){
-  struct dl_profile*p=&m->p[i];ok=0;dn_defaults(&p->network);db_serial_defaults(&p->serial);p->joy_buttons=2;p->joy_keys[0]=1;p->joy_keys[1]=2;p->joy_keys[2]=5;p->joy_keys[3]=6;p->serial_port=23;strcpy(p->serial_host,"127.0.0.1");p->size=1;strcpy(p->midi_port,"out.0");
+  ok=0;if(!dl_reserve(m,i+1))goto done;
+  struct dl_profile*p=&m->p[i];memset(p,0,sizeof(*p));dn_defaults(&p->network);db_serial_defaults(&p->serial);p->joy_buttons=2;p->joy_keys[0]=1;p->joy_keys[1]=2;p->joy_keys[2]=5;p->joy_keys[3]=6;p->serial_port=23;strcpy(p->serial_host,"127.0.0.1");p->size=1;strcpy(p->midi_port,"out.0");
   if(!dl_hex_read(f,p->title,sizeof(p->title))||!dl_hex_read(f,p->drive,sizeof(p->drive))||!dl_hex_read(f,p->program,sizeof(p->program))||!dl_hex_read(f,p->autoexec,sizeof(p->autoexec))||!dl_hex_read(f,p->configsys,sizeof(p->configsys))||!dl_line(f,line,sizeof(line)))goto done;
   if(v==1){p->display=1;ok=sscanf(line,"%u %u %u %u %u %u %u %u %c",&p->helper,&p->edited,&p->memory,&p->machine,&p->speed,&p->fg,&p->bg,&p->live,&extra)==8;}
   else if(v==2)ok=sscanf(line,"%u %u %u %u %u %u %u %u %u %u %u %c",&p->helper,&p->edited,&p->memory,&p->machine,&p->speed,&p->fg,&p->bg,&p->live,&p->display,&p->fps,&p->system,&extra)==11;
@@ -85,9 +107,9 @@ static int dl_library_read(const char*path,struct dl_library*m){
   if(!ok||!dl_profile_valid(p)){ok=0;goto done;}
  }
  ok=fgetc(f)==EOF;
-done:fclose(f);return ok;
+done:fclose(f);if(!ok)dl_free(m);return ok;
 }
-static int dl_library_write(const char*path,const struct dl_library*m){FILE*f;unsigned i;int ok=1;if(m->count>DL_MAX||m->last>=(m->count?m->count:1))return 0;for(i=0;i<m->count;i++)if(!dl_profile_valid(&m->p[i]))return 0;f=fopen(path,"w");if(!f)return 0;if(fprintf(f,"ZZDOSLIB19\n%u %u\n",m->count,m->last)<0)ok=0;for(i=0;i<m->count&&ok;i++){const struct dl_profile*p=&m->p[i];ok=dl_hex_write(f,p->title)&&dl_hex_write(f,p->drive)&&dl_hex_write(f,p->program)&&dl_hex_write(f,p->autoexec)&&dl_hex_write(f,p->configsys)&&fprintf(f,"%u %u %u %u %u %u %u %u %u %u %u %u\n",p->helper,p->edited,p->memory,p->machine,p->speed,p->fg,p->bg,p->live,p->display,p->fps,p->system,p->size)>0;if(ok)ok=dl_hex_write(f,p->auto_file)&&dl_hex_write(f,p->config_file)&&dl_hex_write(f,p->cd_path)&&fprintf(f,"%u %u\n",p->config_mode,p->cd_mode)>0;if(ok)ok=dl_hex_write(f,p->midi_port)&&fprintf(f,"%u\n",p->midi)>0;if(ok)ok=fprintf(f,"%u\n%u\n%u\n%u\n",p->scanlines,p->presentation,p->monochrome,p->renderer)>0;if(ok)ok=fprintf(f,"%u\n",p->category)>0;if(ok)ok=dl_hex_write(f,p->image);if(ok)ok=dn_write(f,&p->network);if(ok)ok=fprintf(f,"%u %u %u\n",p->ems,p->sound,p->speaker)>0;if(ok)ok=fprintf(f,"%u %u %u %u %u %u\n",p->cpu_model,p->vcpi,p->umb,p->joystick,p->extra_sound,p->cycle_mode)>0;if(ok)ok=fprintf(f,"%s\n%u %u %u\n",p->serial_host,p->serial_mode,p->serial_port,p->paged_jit)>0;if(ok)ok=fprintf(f,"%u %u %u %u %u\n",p->joy_buttons,p->joy_keys[0],p->joy_keys[1],p->joy_keys[2],p->joy_keys[3])>0;if(ok)ok=dl_hex_write(f,p->serial.device)&&fprintf(f,"%u %u %u %u %u %u\n",p->serial.unit,p->serial.baud,p->serial.bits,p->serial.parity,p->serial.stop,p->serial.flow)>0;}return fclose(f)==0&&ok;}
+static int dl_library_write(const char*path,const struct dl_library*m){FILE*f;unsigned i;int ok=1;if(m->count>m->capacity||m->last>=(m->count?m->count:1))return 0;for(i=0;i<m->count;i++)if(!dl_profile_valid(&m->p[i]))return 0;f=fopen(path,"w");if(!f)return 0;if(fprintf(f,"ZZDOSLIB19\n%u %u\n",m->count,m->last)<0)ok=0;for(i=0;i<m->count&&ok;i++){const struct dl_profile*p=&m->p[i];ok=dl_hex_write(f,p->title)&&dl_hex_write(f,p->drive)&&dl_hex_write(f,p->program)&&dl_hex_write(f,p->autoexec)&&dl_hex_write(f,p->configsys)&&fprintf(f,"%u %u %u %u %u %u %u %u %u %u %u %u\n",p->helper,p->edited,p->memory,p->machine,p->speed,p->fg,p->bg,p->live,p->display,p->fps,p->system,p->size)>0;if(ok)ok=dl_hex_write(f,p->auto_file)&&dl_hex_write(f,p->config_file)&&dl_hex_write(f,p->cd_path)&&fprintf(f,"%u %u\n",p->config_mode,p->cd_mode)>0;if(ok)ok=dl_hex_write(f,p->midi_port)&&fprintf(f,"%u\n",p->midi)>0;if(ok)ok=fprintf(f,"%u\n%u\n%u\n%u\n",p->scanlines,p->presentation,p->monochrome,p->renderer)>0;if(ok)ok=fprintf(f,"%u\n",p->category)>0;if(ok)ok=dl_hex_write(f,p->image);if(ok)ok=dn_write(f,&p->network);if(ok)ok=fprintf(f,"%u %u %u\n",p->ems,p->sound,p->speaker)>0;if(ok)ok=fprintf(f,"%u %u %u %u %u %u\n",p->cpu_model,p->vcpi,p->umb,p->joystick,p->extra_sound,p->cycle_mode)>0;if(ok)ok=fprintf(f,"%s\n%u %u %u\n",p->serial_host,p->serial_mode,p->serial_port,p->paged_jit)>0;if(ok)ok=fprintf(f,"%u %u %u %u %u\n",p->joy_buttons,p->joy_keys[0],p->joy_keys[1],p->joy_keys[2],p->joy_keys[3])>0;if(ok)ok=dl_hex_write(f,p->serial.device)&&fprintf(f,"%u %u %u %u %u %u\n",p->serial.unit,p->serial.baud,p->serial.bits,p->serial.parity,p->serial.stop,p->serial.flow)>0;}return fclose(f)==0&&ok;}
 static int dl_text_valid(const char*s){size_t n=0,col=0,lines=0;for(;*s;s++,n++){if(n>=DL_TEXT-1||((unsigned char)*s<32&&*s!='\n'&&*s!='\r'&&*s!='\t')||(unsigned char)*s>=127)return 0;if(*s=='\n'){col=0;if(++lines>128)return 0;}else if(*s!='\r'&&++col>255)return 0;}return lines<128||!col;}
 
 /* Save-as creates CRLF files usable by DOS editors too. */

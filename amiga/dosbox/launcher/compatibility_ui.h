@@ -106,6 +106,9 @@ static Object *compat_page(void){
   Child,HGroup,Child,compat_report=ui_button("Original report"),Child,HSpace(0),End,End;
 }
 static void compat_init(void){
+ static int loaded;
+ if(loaded)return;
+ loaded=1;
  set(compat_letter,MUIA_Cycle_Active,1);
  set(compat_query,MUIA_ShortHelp,(ULONG)"Search game titles; choose All to search every letter. Press Return to search.");
  set(compat_report,MUIA_ShortHelp,(ULONG)"Open the selected report in your browser (requires OpenURL and a network connection).");
