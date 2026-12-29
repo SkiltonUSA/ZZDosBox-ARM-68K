@@ -1,4 +1,32 @@
-# ZZDosBox 1.0.7 Beta launcher
+# ZZDosBox launcher
+
+## Quick start from Home (1.0.8 Beta)
+
+Home opens first. The [original DOSBox manual](https://www.dosbox.com/DOSBoxManual.html)
+distinguishes the built-in command prompt from booting a disk. Home gives
+each its own button.
+
+- **Launch DOS** opens DOSBox DOS 5 with the installation's `Drives/C` drawer
+  as C:. The launcher creates that drawer if needed. No game or disk image
+  is required.
+- **Boot MS-DOS** uses your existing `Disks/DOS622.IMG`. The button and
+  MS-DOS creation option require a readable, supported FAT disk image there.
+  Eject any Workbench mount before booting. Image detection does not verify
+  the installed OS or its boot files.
+- **Create drive...** creates a raw FAT16 disk. Choose DOSBox DOS 5 or installed
+  MS-DOS 6.22 and 32, 64 (default), 128 or 256 MiB. Enter a new DOS 8.3 name
+  such as `GAMES.IMG`. Existing files are protected.
+- **Attach drive...** adds an existing partitioned raw FAT image with an 8.3
+  `.IMG` filename. Use a 32–256 MiB image in 256 KiB increments. **Automatic**
+  chooses **Boot from image** for an active partition and **Use as DOSBox C:**
+  otherwise. Override the choice for a data disk marked active or a bootable
+  disk with a different layout. The reserved `DOS622.IMG` uses the MS-DOS
+  boot path. Convert VHD containers first.
+
+Creating or attaching selects the drive in **Library → OS**. Choose **Launch**
+to use it. For a Workbench mount or file transfer, open **Drives & media**.
+The Home shortcuts to Games, Applications and OS clear any previous search.
+
 
 ## Start a program
 

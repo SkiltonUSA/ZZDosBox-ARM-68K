@@ -1,6 +1,6 @@
-# ZZDosBox 1.0.7 Beta editions
+# ZZDosBox 1.0.8 Beta editions
 
-[Standard and With Demos installers](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/tag/v1.0.7-beta) share the same launcher and emulator players. Standard includes a DOS prompt. With Demos adds the three programs below. Extract the LHA, open Install and select a destination. Existing profiles are preserved. [Installation guide](amipkg-installers.md).
+[Standard and With Demos installers](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/tag/v1.0.8-beta) share the same launcher and emulator players. Standard includes a DOS prompt. With Demos adds the three programs below. Extract the LHA, open Install and select a destination. Existing profiles are preserved. [Installation guide](amipkg-installers.md).
 
 | Demo | Included profile | Hardware check |
 | --- | --- | --- |

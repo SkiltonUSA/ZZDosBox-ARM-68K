@@ -1,4 +1,8 @@
-# Launcher 1.0.4 Beta
+# Launcher screenshots
+
+[Home](home.png) shows 1.0.8 Beta on the physical A4000TX after the Standard upgrade. See the [validation notes](../../validation/launcher-1.0.8/README.md).
+
+## Earlier 1.0.4 Beta gallery
 
 Captured directly from the launcher window on the physical A4000TX / ZZ9000.
 The gallery uses a scratch copy of the installed library; it does not save

@@ -1,5 +1,12 @@
 # ZZDosBox changelog
 
+## 1.0.8 Beta
+
+- Start on [Home](docs/amiga-dosbox-launcher-navigation.md) and open DOSBox DOS 5 even with an empty Library. Boot MS-DOS 6.22 when your own supported `Disks/DOS622.IMG` is present.
+- Create 32, 64, 128 or 256 MiB FAT16 drives, or attach an existing partitioned raw FAT image. Select automatic detection, image boot or DOSBox C:. Use DOS 8.3 filenames ending in .IMG. Convert VHD files first.
+- Open Games, Applications or OS from Home with the previous search cleared. Existing profiles and saved games are preserved.
+- Update the launcher and disk helper. The emulator players, firmware requirements and clock settings are unchanged.
+
 ## 1.0.7 Beta
 
 - Find, sort, favourite and launch programs in the [Library](docs/amiga-dosbox-launcher-navigation.md). Scan a selected drawer and one level below. Add titles individually and keep recent plays in Config/Launcher.picks.

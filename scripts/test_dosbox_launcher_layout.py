@@ -30,6 +30,10 @@ subprocess.run(['cc', '-std=c99', '-Wall', '-Wextra', '-Werror', '-Wno-unused-fu
                 'tests/amiga/dosbox/library_view.c', '-o', str(search)], cwd=ROOT, check=True)
 subprocess.run([str(search)], check=True)
 with tempfile.TemporaryDirectory() as temp:
+    home = Path(temp) / "home"
+    subprocess.run(["cc", "-std=c99", "-Wall", "-Wextra", "-Werror", "-Wno-unused-function",
+                    "tests/amiga/dosbox/home.c", "-o", str(home)], cwd=ROOT, check=True)
+    subprocess.run([str(home)], cwd=temp, check=True)
     capture = Path(temp) / "capture"
     subprocess.run(["cc", "-std=c99", "-Wall", "-Wextra", "-Werror",
                     "tests/amiga/dosbox/preview_capture.c", "-o", str(capture)], cwd=ROOT, check=True)

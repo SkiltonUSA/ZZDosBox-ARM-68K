@@ -22,9 +22,8 @@ int main(int argc,char **argv){
  strcpy(tool,base);strcpy(mountfile,base);strcpy(image,base);
  if(!AddPart(tool,"Disks/DiskImageCtrl",sizeof(tool))||!AddPart(mountfile,custom?"Disks/Mounts/ZZIMAGE":"Disks/Mounts/DOSHD",sizeof(mountfile))||!AddPart(image,"Disks/DOS622.IMG",sizeof(image)))return 20;
  if(custom){if(strlen(argv[2])>=sizeof(image))return 20;strcpy(image,argv[2]);}
- if(custom&&mounting){unsigned char mbr[512];FILE*f=fopen(image,"rb");long bytes;int valid=0;
-  if(f){if(!fseek(f,0,SEEK_END)&&(bytes=ftell(f))>=0&&!fseek(f,0,SEEK_SET)&&fread(mbr,1,512,f)==512)valid=di_raw_fat_image(mbr,(ULONG)bytes);fclose(f);}
-  if(!valid){puts("Select a raw FAT .IMG disk, 32 to 256 MiB. VHD containers are not supported.");return 10;}
+ if(custom&&mounting){unsigned char mbr[512];
+  if(!di_read_fat_image(image,mbr)){puts("Select a raw FAT .IMG disk, 32 to 256 MiB. VHD containers are not supported.");return 10;}
  }
  if(!dl_quote(qt,sizeof(qt),tool)||!dl_quote(qm,sizeof(qm),mountfile)||!dl_quote(qi,sizeof(qi),image))return 20;
  if(mounting&&!custom){lock=Lock(image,EXCLUSIVE_LOCK);if(!lock){puts("Hard disk is missing or already in use.");return 5;}UnLock(lock);}

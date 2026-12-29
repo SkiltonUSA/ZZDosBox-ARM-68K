@@ -1,12 +1,23 @@
-# ZZDosBox — 1.0.7 Beta
+# ZZDosBox — 1.0.8 Beta
 
 <!-- current-release -->
 
-**DOSBox for AmigaOS and the ZZ9000 Cortex-A9**. Search the Library, pin favourites, scan a drawer for programs and change settings per game. The demo edition adds a faster Corridor 7 profile.
+**DOSBox for AmigaOS and the ZZ9000 Cortex-A9**. Open the built-in DOS prompt, boot your own MS-DOS 6.22 image or set up a hard drive from the new Home page.
 
-[Standard installer](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/download/v1.0.7-beta/ZZDosBox-1.0.7-beta-standard-amipkg.lha) · [With Demos](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/download/v1.0.7-beta/ZZDosBox-1.0.7-beta-demos-amipkg.lha) · [Installation](docs/amipkg-installers.md) · [Changes](docs/release-notes.md) · [Library guide](docs/amiga-dosbox-launcher-navigation.md)
+[Standard installer](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/download/v1.0.8-beta/ZZDosBox-1.0.8-beta-standard-amipkg.lha) · [With Demos](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/download/v1.0.8-beta/ZZDosBox-1.0.8-beta-demos-amipkg.lha) · [Installation](docs/amipkg-installers.md) · [Changes](docs/release-notes.md) · [Library guide](docs/amiga-dosbox-launcher-navigation.md)
 
-## Corridor 7 on the A4000TX
+## Home
+
+![ZZDosBox 1.0.8 Beta Home on the A4000TX](docs/screenshots/launcher/home.png)
+
+- **Launch DOS** opens DOSBox DOS 5 with the Amiga drawer `Drives/C` as C:. You can start with an empty Library.
+- **Boot MS-DOS** uses your own `Disks/DOS622.IMG`. Microsoft software is supplied separately.
+- **Create drive…** makes a 32, 64, 128 or 256 MiB FAT16 image. **Attach drive…** adds an existing partitioned raw FAT image. Use an 8.3 name such as `GAMES.IMG`.
+- Select **Library → OS** to launch a drive later. Use **Drives & media** for Workbench transfers.
+
+[Home and disk setup](docs/amiga-dosbox-launcher-navigation.md) · [Shared drives](docs/amiga-dosbox-shared-drives.md)
+
+## Corridor 7 on the A4000TX (1.0.7 profile tests)
 
 | VGA · Normal | S3 / VESA · Adaptive |
 | --- | --- |
@@ -30,11 +41,11 @@ Both trials started at 6,000 cycles and switched in the mission. At 5,000, S3 re
 
 [Measurements and limits](docs/validation/corridor7-2026-12-15/README.md) · [Test results](docs/validation/corridor7-2026-12-15/runs.csv) · [Remaining work](docs/remaining-work.md)
 
-## Current release — 1.0.7 Beta
+## Current release — 1.0.8 Beta
 
-[Release and downloads](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/tag/v1.0.7-beta) · [Build identities](docs/installer-refresh-inputs.json) · [Release process](docs/release-process.md)
+[Release and downloads](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/tag/v1.0.8-beta) · [Build identities](docs/installer-refresh-inputs.json) · [Release process](docs/release-process.md)
 
-- **Launcher:** readable headings, full-width pages and scrollbars only when needed.
+- **Home** opens first. Choose Games, Applications or OS to jump to the Library with the search cleared.
 - **Installation:** open `ZZDosBox` at the top level; `Config/` holds launcher settings.
 - **Settings → ZZOverclock:** 666.7 MHz or experimental 800 MHz, with Apply and Refresh.
 - The clock service is optional; standard XACP installations can still run the emulator.
@@ -113,7 +124,7 @@ this synthetic result does not predict GTA performance.
   commits: **56.88 FPS at 320×240 (+4.56%)** and **47.24 FPS at 640×480 (+3.79%)**
   in matched hardware tests. A longer VGA run confirms the gain. These remain
   synthetic offscreen results; the released player is unchanged.
-- The current 1.0.7 Beta release does not include this experimental firmware.
+- The current 1.0.8 Beta release does not include this experimental firmware.
 
 **Retained GTA baseline: 7.59 FPS** in the experimental Glide-to-RasterIX build.
 NEON copying from the completed readback channel reduced readback time by
@@ -136,7 +147,7 @@ the default is unchanged.
 [XACP rebuild guide](docs/xacp-firmware-rebuild.md).
 
 **Launcher — shared drives and Workbench CDs.**
-[Download the current installers](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/tag/v1.0.7-beta) ·
+[Download the current installers](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/tag/v1.0.8-beta) ·
 [Navigation guide](docs/amiga-dosbox-launcher-navigation.md).
 
 - Library filters across the top and settings pages in the sidebar.
@@ -146,9 +157,9 @@ the default is unchanged.
 - Full-page settings forms; scrollbars appear when needed and compact layouts support 640×480.
 - **USB/SD shared drives:** choose a mounted Amiga volume or folder as DOS `C:`, add it under OS, and transfer files through Workbench. [Guide](docs/amiga-dosbox-shared-drives.md).
 
-Both [1.0.7 Beta installers](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/tag/v1.0.7-beta) include this launcher.
-Existing profiles are preserved. The seven calibrated players are rebuilt at 1.0.2;
-[retained runtime identities](docs/runtime-clock/release-1.0.2/payload-identities.json) are recorded separately.
+Both [1.0.8 Beta installers](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/tag/v1.0.8-beta) include this launcher.
+Existing profiles are preserved. The seven calibrated players retain their 1.0.2 builds. See the
+[retained runtime identities](docs/runtime-clock/release-1.0.2/payload-identities.json).
 **Workbench CDs:** Drives & media → CD-ROM → Use Workbench CD selects a mounted ISO9660 data disc as read-only DOS D:, including IDE/ATAPI, SCSI and USB drives through their installed AmigaOS drivers.
 
 **Descent startup fix:** corrected DOS temporary-file errors and an ARM JIT
@@ -221,7 +232,7 @@ Compat and Net-JIT use 32 MiB allocations. Paging JIT remains off by default.
 
 ### Historical builds and experiments
 
-Use the installers above for 1.0.7 Beta. These earlier builds document specific tests.
+Use the installers above for 1.0.8 Beta. These earlier builds document specific tests.
 
 - [Launcher 0.19.12-dev candidate](artifacts/development/launcher-0.19.12): keeps the loading
   panel visible until the player display opens; adds Rename/Delete, mounted images in OS,
@@ -246,12 +257,13 @@ Disk formats: [IMG versus VHD](docs/amiga-dosbox-disk-images.md).
 
 ## Features
 
-Features below span the **1.0.7 Beta launcher** and its separate DOS,
+Features below span the **1.0.8 Beta launcher** and its separate DOS,
 Windows, network and developer runtimes. Experimental features are labelled;
 not every combination is supported.
 
 | Area | Features |
 |---|---|
+| Home | DOS prompt, installed MS-DOS 6.22, FAT16 disk creation and raw IMG attachment with automatic or manual boot mode. Convert VHD containers first. |
 | Native launcher | MUI 3.8+ navigation sidebar and compact settings tabs, screen-aware layout with scrollbars only when needed, 200-message status history, persistent settings, About/credits and scrollable changelog, ZZDosBox branding, startup logo, loading screen held until display handoff, shortcut reminders and footer revision. |
 | Program library | Memory-limited profiles, search, favourites, recent plays and manual folder scanning. All, Games, Applications and OS lists; add/rename entries, confirmed deletion of dedicated game/app folders, protected OS/shared disks, category tags and per-program settings. Up/Down selection and letter/number jump in the focused list. |
 | DOS environments | Embedded DOSBox DOS 5 without installation disks; optional booted MS-DOS 6.22 from the user's installation. |
@@ -739,12 +751,12 @@ A9 timings; instruction-model timing is not hardware performance evidence.
 
 ## Offline installers
 
-[**Download ZZDosBox 1.0.7 Beta**](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/tag/v1.0.7-beta).
+[**Download ZZDosBox 1.0.8 Beta**](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/tag/v1.0.8-beta).
 
 | Installer | Download | Contents | AHI audio |
 | --- | --- | --- | --- |
-| [Standard](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/download/v1.0.7-beta/ZZDosBox-1.0.7-beta-standard-amipkg.lha) | 7.4 MiB | DOS prompt and tools for your own programs | Optional; sound-off use allowed |
-| [With Demos](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/download/v1.0.7-beta/ZZDosBox-1.0.7-beta-demos-amipkg.lha) | 23.1 MiB | Same ZZDosBox plus Corridor 7, Doom 1.9 shareware and King's Quest VII Demo | Required for supplied audio profiles |
+| [Standard](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/download/v1.0.8-beta/ZZDosBox-1.0.8-beta-standard-amipkg.lha) | 7.4 MiB | DOS prompt and tools for your own programs | Optional; sound-off use allowed |
+| [With Demos](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/download/v1.0.8-beta/ZZDosBox-1.0.8-beta-demos-amipkg.lha) | 23.1 MiB | Same ZZDosBox plus Corridor 7, Doom 1.9 shareware and King's Quest VII Demo | Required for supplied audio profiles |
 
 King's Quest VII is a non-interactive promotional demo. Both installers check
 MUI, AmigaOS libraries, Picasso96, ZZ9000 hardware and AHI. System libraries and

@@ -2,7 +2,7 @@
 
 [Library on the A4000TX](validation/launcher-1.0.7-dev/library.png) ·
 [Manage program](validation/launcher-1.0.7-dev/manage.png) ·
-[1.0.7 Beta guide](amiga-dosbox-launcher-navigation.md)
+[Current launcher guide](amiga-dosbox-launcher-navigation.md)
 
 ## Try the preview
 

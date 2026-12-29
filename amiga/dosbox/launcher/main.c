@@ -53,7 +53,7 @@ static Object *program_view,*profile_form,*filters[DL_CATEGORIES+1],*search_box,
 static Object *add_button,*rename_button,*delete_install,*launch_button;
 static Object *editor_pages[2],*disk_image,*category;
 static const char *categories[]={"Games","Applications","OS",NULL};
-enum {PAGE_LOAD,PAGE_TERMINAL,PAGE_CPU,PAGE_DISPLAY,PAGE_AUDIO,PAGE_NETWORK,PAGE_IO,PAGE_JOYSTICK,PAGE_DISKS,PAGE_DEVELOPER,PAGE_COMPATIBILITY,PAGE_ABOUT,PAGE_SETTINGS,PAGE_MANAGE,PAGE_QUICK,PAGE_ADVANCED,PAGE_COUNT};
+enum {PAGE_LOAD,PAGE_TERMINAL,PAGE_CPU,PAGE_DISPLAY,PAGE_AUDIO,PAGE_NETWORK,PAGE_IO,PAGE_JOYSTICK,PAGE_DISKS,PAGE_DEVELOPER,PAGE_COMPATIBILITY,PAGE_ABOUT,PAGE_SETTINGS,PAGE_MANAGE,PAGE_QUICK,PAGE_ADVANCED,PAGE_HOME,PAGE_COUNT};
 static Object *midi,*midi_port,*scanlines,*presentation,*monochrome,*renderer,*scanline_help;
 static Object *dev_trace,*dev_profile,*dev_break,*dev_frame,*dev_handoff,*dev_poll;
 static char dev_arguments[192];
@@ -78,15 +78,16 @@ static int selected=-1,busy;
 static char installroot[DL_PATH];
 static int organised;
 static char appdir[DL_PATH],configpath[DL_PATH],message[256];
-static const char *sections[]={"Library","DOS prompt","CPU & memory","Display","Audio","Network","Serial I/O","Joystick","Drives & media","Developer","Compatibility","About","Settings","Manage program","Quick settings","Advanced",NULL};
+static const char *sections[]={"Library","DOS prompt","CPU & memory","Display","Audio","Network","Serial I/O","Joystick","Drives & media","Developer","Compatibility","About","Settings","Manage program","Quick settings","Advanced","Home",NULL};
 static Object *navigation,*navigation_view,*page_heading,*page_context,*main_pages;
-static unsigned active_page;
+static unsigned active_page=PAGE_HOME;
+static void home_refresh(void);
 static void ui_page_select(unsigned page);
 enum {ID_NAVIGATE=43,ID_JOY_COUNT=45};
 static char context_text[96];
 
 static const char *library_tabs[]={"All","Games","Applications","OS"};
-static const unsigned sidebar_pages[]={PAGE_LOAD,PAGE_TERMINAL,PAGE_DISKS,PAGE_CPU,
+static const unsigned sidebar_pages[]={PAGE_HOME,PAGE_LOAD,PAGE_TERMINAL,PAGE_DISKS,PAGE_CPU,
  PAGE_DISPLAY,PAGE_AUDIO,PAGE_JOYSTICK,PAGE_COMPATIBILITY,
  PAGE_ADVANCED,PAGE_SETTINGS};
 #define NAV_COUNT (sizeof(sidebar_pages)/sizeof(sidebar_pages[0]))
@@ -132,6 +133,7 @@ static void joystick_test_active(int active);
 static void compat_init(void);
 static void context_update(void){
  const char *name=selected>=0?library.p[selected].title:"No program selected";
+ if(active_page==PAGE_HOME)name="Quick start";
  if(active_page==PAGE_LOAD&&selected>=0&&(LONG)val(list,MUIA_List_Active)<0)
   name="Select a program";
  snprintf(context_text,sizeof(context_text),"%.63s",name);
@@ -139,7 +141,7 @@ static void context_update(void){
 }
 static void navigation_show(unsigned page){
  if(page>=PAGE_COUNT)return;
- if(page!=PAGE_LOAD&&page!=PAGE_ABOUT&&page!=PAGE_SETTINGS&&page!=PAGE_COMPATIBILITY&&
+ if(page!=PAGE_HOME&&page!=PAGE_LOAD&&page!=PAGE_ABOUT&&page!=PAGE_SETTINGS&&page!=PAGE_COMPATIBILITY&&
     selected>=0&&dl_view_row(&visible,selected)<0){
   note("Clear the filter or select a program first.");page=PAGE_LOAD;
  }
@@ -148,6 +150,7 @@ static void navigation_show(unsigned page){
   conf_valid=conf_parse_editor();
   if(active_page==PAGE_MANAGE)refresh();
  }
+ if(page==PAGE_HOME)home_refresh();
  if(page==PAGE_TERMINAL)load_editors();
  if(page==PAGE_QUICK)quick_load();
  LONG row=MUIV_List_Active_Off;
@@ -309,10 +312,14 @@ static void rename_profile(void){
  }
  set(dialog,MUIA_Window_Open,FALSE);DoMethod(app,OM_REMMEMBER,(ULONG)dialog);MUI_DisposeObject(dialog);set(win,MUIA_Window_Sleep,FALSE);program_list_focus();
 }
-static int browse(char*out,int onlydrawer,int saving,const char*caption){struct FileRequester*r;int ok=0;set(app,MUIA_Application_Sleep,TRUE);r=AllocAslRequestTags(ASL_FileRequest,ASLFR_TitleText,(ULONG)caption,ASLFR_InitialDrawer,(ULONG)(selected>=0?library.p[selected].drive:appdir),ASLFR_DrawersOnly,onlydrawer,ASLFR_DoSaveMode,saving,TAG_DONE);if(r){if(AslRequestTags(r,TAG_DONE)&&strlen(r->fr_Drawer)<DL_PATH){strcpy(out,r->fr_Drawer);ok=onlydrawer||AddPart(out,r->fr_File,DL_PATH);}FreeAslRequest(r);}set(app,MUIA_Application_Sleep,FALSE);return ok;}
+static int browse_from(char*out,int onlydrawer,int saving,const char*caption,const char*initial){struct FileRequester*r;int ok=0;set(app,MUIA_Application_Sleep,TRUE);r=AllocAslRequestTags(ASL_FileRequest,ASLFR_TitleText,(ULONG)caption,ASLFR_InitialDrawer,(ULONG)initial,ASLFR_DrawersOnly,onlydrawer,ASLFR_DoSaveMode,saving,TAG_DONE);if(r){if(AslRequestTags(r,TAG_DONE)&&strlen(r->fr_Drawer)<DL_PATH){strcpy(out,r->fr_Drawer);ok=onlydrawer||AddPart(out,r->fr_File,DL_PATH);}FreeAslRequest(r);}set(app,MUIA_Application_Sleep,FALSE);return ok;}
+static int browse(char*out,int onlydrawer,int saving,const char*caption){
+ return browse_from(out,onlydrawer,saving,caption,selected>=0?library.p[selected].drive:appdir);
+}
 static void add(void){char p[DL_PATH];struct dl_profile*x;if(!dl_reserve(&library,library.count+1)){note("Program list needs more memory.");return;}if(!browse(p,0,0,"Add DOS program"))return;if(!store_selection())return;x=&library.p[library.count];dl_profile_default(x);x->category=filter_group==DL_APPLICATIONS+1?DL_APPLICATIONS:DL_GAMES;x->ems=x->sound=1;x->memory=8;snprintf(x->program,sizeof(x->program),"%s",FilePart(p));snprintf(x->title,sizeof(x->title),"%s",FilePart(p));*PathPart(p)=0;strcpy(x->drive,p);library.last=library.count++;refresh();note(save()?"Program added.":"Could not save program list.");}
 static int copy_helper(const char*drive){char source[DL_PATH],dest[DL_PATH];FILE*a,*b;unsigned char data[1024];size_t n;int ok=1;path(source,"LOADFIX.COM");strcpy(dest,drive);if(!AddPart(dest,"LOADFIX.COM",sizeof(dest)))return 0;if(exists(dest))return 1;a=fopen(source,"rb");if(!a)return 0;b=fopen(dest,"wb");if(!b){fclose(a);return 0;}while((n=fread(data,1,sizeof(data),a))>0)if(fwrite(data,1,n,b)!=n){ok=0;break;}if(ferror(a))ok=0;fclose(a);if(fclose(b))ok=0;if(!ok)DeleteFile(dest);return ok;}
 #include "cd_ui.h"
+#include "home.h"
 #include "disk_ui.h"
 static int hdd_available(void){char image[DL_PATH];BPTR lock;
  path(image,"Disks/DOS622.IMG");lock=Lock(image,EXCLUSIVE_LOCK);
@@ -493,6 +500,7 @@ static void boot_disk(void){
 #include "compatibility_ui.h"
 #include "library_actions.h"
 #include "scroll_pages.h"
+#include "home_ui.h"
 static int build(void){Object *about_button,*changelog_panel,*log_clear,*save_button,*term,*execute,*auto_run,*script,*mount_disks,*eject_disks,*boot_button,*cd_check,*cd_workbench_button,*audio_check,*dev_log,*root;
  style_open();
  for(unsigned i=0;i<NAV_COUNT;i++)sidebar_titles[i]=sections[sidebar_pages[i]];
@@ -515,7 +523,7 @@ static int build(void){Object *about_button,*changelog_panel,*log_clear,*save_bu
   Child,HGroup,Child,HSpace(0),Child,save_button=ui_button("Save settings"),Child,HSpace(0),End,End,
  Child,VGroup,MUIA_Group_Spacing,4,
   Child,HGroup,MUIA_VertWeight,0,
-   Child,page_heading=TextObject,MUIA_Font,ui_title_font(),MUIA_Text_SetMin,FALSE,MUIA_Text_PreParse,(ULONG)"\33b",MUIA_Text_Contents,(ULONG)"Library",End,
+   Child,page_heading=TextObject,MUIA_Font,ui_title_font(),MUIA_Text_SetMin,FALSE,MUIA_Text_PreParse,(ULONG)"\33b",MUIA_Text_Contents,(ULONG)"Home",End,
    Child,page_context=TextObject,MUIA_Font,ui_font(),MUIA_Text_PreParse,(ULONG)"\33r",MUIA_Text_SetMin,FALSE,MUIA_Text_Contents,(ULONG)"",End,
    Child,about_button=BodychunkObject,MUIA_FixWidth,ABOUT_WIDTH,MUIA_FixHeight,ABOUT_HEIGHT,
     InnerSpacing(0,0),MUIA_InputMode,MUIV_InputMode_RelVerify,MUIA_CycleChain,TRUE,
@@ -584,7 +592,7 @@ static int build(void){Object *about_button,*changelog_panel,*log_clear,*save_bu
    MUIA_Listview_List,FloattextObject,ReadListFrame,MUIA_Font,ui_font(),
     MUIA_Floattext_Text,(ULONG)dl_changelog_text,End,End,End),End,
  Child,VGroup,Child,zzclock_panel(),Child,VSpace(0),End,
- Child,manage_page(),Child,quick_page(),Child,advanced_page(),
+ Child,manage_page(),Child,quick_page(),Child,advanced_page(),Child,home_page(),
  End,End,End,
  Child,log_panel=HGroup,MUIA_ShowMe,FALSE,GroupFrame,MUIA_VertWeight,0,MUIA_Group_Spacing,5,
   Child,ListviewObject,MUIA_Listview_Input,FALSE,MUIA_FixHeight,ui_compact?50:96,
@@ -637,7 +645,7 @@ static int build(void){Object *about_button,*changelog_panel,*log_clear,*save_bu
 
  notify(win,MUIA_Window_CloseRequest,TRUE,MUIV_Application_ReturnID_Quit);notify(list,MUIA_List_Active,MUIV_EveryTime,ID_SELECT);
  notify(rename_button,MUIA_Pressed,FALSE,ID_RENAME);notify(add_button,MUIA_Pressed,FALSE,ID_ADD);notify(delete_install,MUIA_Pressed,FALSE,ID_REMOVE);notify(launch_button,MUIA_Pressed,FALSE,ID_RUN);notify(save_button,MUIA_Pressed,FALSE,ID_SAVE);notify(term,MUIA_Pressed,FALSE,ID_TERM);notify(execute,MUIA_Pressed,FALSE,ID_COMMAND);notify(auto_run,MUIA_Pressed,FALSE,ID_AUTO);notify(script,MUIA_Pressed,FALSE,ID_SCRIPT);notify(browse_button,MUIA_Pressed,FALSE,ID_BROWSE_DRAWER);
- disk_ui_wire();
+ disk_ui_wire();set(home_size,MUIA_Cycle_Active,1);
  notify(boot_button,MUIA_Pressed,FALSE,ID_BOOT_DISK);
  notify(audio_check,MUIA_Pressed,FALSE,ID_AUDIO_CHECK);
  notify(cd_workbench_button,MUIA_Pressed,FALSE,ID_CD_WORKBENCH);
@@ -661,12 +669,12 @@ static int __attribute__((noinline)) launcher_main(void){ULONG signals,id;int ru
  if(!paths_open())goto done;path(configpath,"Launcher.cfg");
  if(exists(configpath)){if(!dl_library_read(configpath,&library)){puts("Invalid Launcher.cfg; restore Launcher.bak. No changes made.");goto done;}}else {if(!dl_reserve(&library,4))goto done;seed();dirty=1;}
  saved_last=library.last;saved_count=library.count;picks_load();
- {unsigned i;int found=0;path(p,"Disks/DOS622.IMG");
-  for(i=0;i<library.count;i++)if(library.p[i].system)found=1;
-  if(!found&&exists(p)&&dl_reserve(&library,library.count+1)){struct dl_profile*q=&library.p[library.count];dl_profile_default(q);strcpy(q->title,"MS-DOS 6.22");path(q->drive,"Disks");q->system=1;q->category=DL_OS;q->memory=8;library.last=library.count++;}
+ {unsigned i;int found=0;unsigned char sector[512];path(p,"Disks/DOS622.IMG");
+  for(i=0;i<library.count;i++)if(dl_home_prompt(&library.p[i],1,NULL))found=1;
+  if(!found&&di_read_fat_image(p,sector)&&dl_reserve(&library,library.count+1)){struct dl_profile*q=&library.p[library.count];dl_profile_default(q);strcpy(q->title,"MS-DOS 6.22");path(q->drive,"Disks");q->system=1;q->category=DL_OS;q->memory=8;library.last=library.count++;}
  }
  MUIMasterBase=OpenLibrary("muimaster.library",15);AslBase=OpenLibrary("asl.library",38);WorkbenchBase=OpenLibrary("workbench.library",44);KeymapBase=OpenLibrary("keymap.library",37);if(!MUIMasterBase||!AslBase||!WorkbenchBase||!KeymapBase){puts("MUI 3.8 or later is required.");goto done;}
- if(!disk_choices_init()||!build())goto done;temperature_init();shot_init();if(!conf_load())goto done;refresh();if(!startup_splash()){rc=0;goto done;}SetAttrs(win,MUIA_Window_Width,ui_layout.width,MUIA_Window_Height,ui_layout.height,MUIA_Window_Open,TRUE,TAG_DONE);if(!val(win,MUIA_Window_Open))goto done;program_list_focus();note("ZZDosBox " ZZ_LAUNCHER_VERSION);note("Library loaded. Ready.");
+ if(!disk_choices_init()||!build())goto done;temperature_init();shot_init();if(!conf_load())goto done;refresh();home_refresh();if(!startup_splash()){rc=0;goto done;}SetAttrs(win,MUIA_Window_Width,ui_layout.width,MUIA_Window_Height,ui_layout.height,MUIA_Window_Open,TRUE,TAG_DONE);if(!val(win,MUIA_Window_Open))goto done;set(win,MUIA_Window_ActiveObject,(ULONG)home_dos);note("ZZDosBox " ZZ_LAUNCHER_VERSION);note("Ready.");
 #ifdef ZZ_UI_LAYOUT_PROBE
  rc=layout_probe();goto done;
 #endif
@@ -725,6 +733,7 @@ static int __attribute__((noinline)) launcher_main(void){ULONG signals,id;int ru
   case ID_MOUNT_DISKS:case ID_EJECT_DISKS:{char quoted[DL_PATH*2+3],cmd[DL_PATH*2+32];path(p,id==ID_MOUNT_DISKS?"Disks/Mount-DOS-Disks":"Disks/Eject-DOS-Disks");if(dl_quote(quoted,sizeof(quoted),p)){LONG result;snprintf(cmd,sizeof(cmd),"Execute %s",quoted);set(app,MUIA_Application_Sleep,TRUE);result=SystemTags(cmd,SYS_Input,0,SYS_Asynch,FALSE,NP_StackSize,16384,TAG_DONE);set(app,MUIA_Application_Sleep,FALSE);note(result==0?(id==ID_MOUNT_DISKS?"Disks mounted in Workbench.":"Disks ejected."):"Disk action failed.");}break;}
   case ID_BROWSE_DRAWER:if(browse(p,1,0,"Select C: drawer"))set(drawer,MUIA_String_Contents,(ULONG)p);break;
   default:
+  if(id>=ID_HOME_DOS&&id<ID_HOME_END){home_action(id);break;}
   if(id>=ID_ORDER&&id<=ID_LAST_LIBRARY){library_action(id);break;}
   if(id>=ID_FILTER&&id<=ID_FILTER+DL_CATEGORIES){
    library_filter(id-ID_FILTER);program_list_focus();break;

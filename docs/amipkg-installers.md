@@ -1,6 +1,6 @@
 # AmiPkg installers
 
-[Download 1.0.7 Beta](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/tag/v1.0.7-beta). Both editions contain the same
+[Download 1.0.8 Beta](https://github.com/SkiltonUSA/ZZDosBox-ARM-68K/releases/tag/v1.0.8-beta). Both editions contain the same
 launcher, emulator runtimes, utilities and compatibility database.
 
 | Edition | Size | Library | Audio requirement |
@@ -26,7 +26,7 @@ No network connection, Microsoft operating system or Mac is required.
 
 ## Launcher and folder layout
 
-Both editions include the [1.0.7 Beta Library](amiga-dosbox-launcher-navigation.md).
+Both editions open [Home](amiga-dosbox-launcher-navigation.md) from the main ZZDosBox icon. The separate development launcher is no longer needed. Launch DOS works without an image. Boot MS-DOS requires your own supported `Disks/DOS622.IMG`.
 New Corridor 7 entries use S3 / VESA and Adaptive. Existing entries keep their settings.
 Back up Config before downgrading. Older launchers can reject larger libraries or the new cycle choices.
 Emulator runtimes and demo media are retained from the recorded 1.0.3 package.

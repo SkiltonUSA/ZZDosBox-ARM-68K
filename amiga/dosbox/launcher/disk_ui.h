@@ -44,7 +44,7 @@ static Object* disk_image_page(void){return VGroup,
  Child,label(".IMG: raw disk sectors.  .VHD: container; convert to raw .IMG first.\nRenaming a .VHD file does not convert it."),
  End),
  Child,ui_section("New hard disk",VGroup,UI_CARD,
-  Child,ColGroup(2),Child,fieldlabel("DOS"),Child,HGroup,Child,disk_os=cycle(exists(disk_paths[0])?disk_os_all:disk_os_builtin),Child,HSpace(0),End,
+  Child,ColGroup(2),Child,fieldlabel("DOS"),Child,HGroup,Child,disk_os=cycle(disk_os_builtin),Child,HSpace(0),End,
   Child,fieldlabel("Size"),Child,HGroup,Child,disk_size=cycle(disk_sizes),Child,HSpace(0),End,End,
   Child,HGroup,Child,disk_create=ui_button("Create hard disk..."),Child,HSpace(0),End,
   Child,label("Added to OS. DOSBox DOS 5 needs no setup disks."),End),
@@ -65,17 +65,24 @@ static int disk_image_control(const char*action,const char*image){
  snprintf(cmd,sizeof(cmd),"%s %s %s",qt,action,qi);set(app,MUIA_Application_Sleep,TRUE);
  rc=SystemTags(cmd,SYS_Input,0,SYS_Asynch,FALSE,NP_StackSize,32768,TAG_DONE);set(app,MUIA_Application_Sleep,FALSE);return rc==0;
 }
-static void disk_create_image(void){
+static int disk_browse_image(char *file,int saving){
+ char folder[DL_PATH];path(folder,"Disks");
+ return browse_from(file,0,saving,saving?"New hard disk - choose an 8.3 name ending .IMG":
+  "Choose a raw hard disk image",disk_exists(folder)?folder:installroot);
+}
+static int disk_create_image(unsigned size,unsigned msdos){
  static char dest[DL_PATH],tool[DL_PATH],source[DL_PATH],qt[DL_PATH*2+3],qd[DL_PATH*2+3],qs[DL_PATH*2+3],cmd[DL_PATH*6+128];
- struct dl_profile*p;unsigned mb=32u<<val(disk_size,MUIA_Cycle_Active),i,msdos=val(disk_os,MUIA_Cycle_Active);LONG rc;BPTR console;
- if(FindPort("Sixies.ARM.Debug.Owner")||FindPort("ZZDOS_DISK_CREATE")){note("Close DOSBox before creating a disk.");return;}
- if(!dl_reserve(&library,library.count+1)){note("Program list needs more memory.");return;}
- if(!store_selection()||!browse(dest,0,1,"New hard disk - choose an 8.3 name ending .IMG"))return;
+ struct dl_profile*p;unsigned mb,i;LONG rc;BPTR console;
+ if(size>=4||msdos>1){note("Choose a valid disk size and DOS version.");return 0;}
+ mb=32u<<size;
+ if(FindPort("Sixies.ARM.Debug.Owner")||FindPort("ZZDOS_DISK_CREATE")){note("Close DOSBox before creating a disk.");return 0;}
+ if(!dl_reserve(&library,library.count+1)){note("Program list needs more memory.");return 0;}
+ if(!store_selection()||!disk_browse_image(dest,1))return 0;
  {char*n=FilePart(dest);for(i=0;n[i];i++)if(n[i]>='a'&&n[i]<='z')n[i]-=32;
- if(!dl_image_valid(n)||strlen(n)<5||strcmp(n+strlen(n)-4,".IMG")){note("Use a short image name, such as DOSNEW.IMG (up to 8 letters).");return;}}
- if(disk_exists(dest)){note("That file already exists. Choose a new name.");return;}
- path(source,"Disks/DOS622.IMG");path(tool,"ZZDosCreate");if((msdos&&!disk_exists(source))||!disk_exists(tool)){note("Disk creation helper or selected DOS source is missing.");return;}
- if(!dl_quote(qt,sizeof(qt),tool)||!dl_quote(qd,sizeof(qd),dest)||!dl_quote(qs,sizeof(qs),source))return;
+ if(!dl_image_valid(n)||strlen(n)<5||strcmp(n+strlen(n)-4,".IMG")){note("Use a short image name, such as DOSNEW.IMG (up to 8 letters).");return 0;}}
+ if(disk_exists(dest)){note("That file already exists. Choose a new name.");return 0;}
+ path(source,"Disks/DOS622.IMG");path(tool,"ZZDosCreate");if((msdos&&!disk_exists(source))||!disk_exists(tool)){note("Disk creation helper or selected DOS source is missing.");return 0;}
+ if(!dl_quote(qt,sizeof(qt),tool)||!dl_quote(qd,sizeof(qd),dest)||!dl_quote(qs,sizeof(qs),source))return 0;
  snprintf(cmd,sizeof(cmd),"%s %s %u%s%s%s",qt,qd,mb,msdos?" ":"",msdos?qs:"","");
  console=Open("CON:180/150/620/240/Creating hard disk - Ctrl-C cancels/AUTO/CLOSE",MODE_NEWFILE);
  if(!console){note("Cannot open progress window.");rc=20;}else{
@@ -83,31 +90,34 @@ static void disk_create_image(void){
   rc=SystemTags(cmd,SYS_Asynch,FALSE,SYS_Input,console,SYS_Output,console,NP_StackSize,65536,TAG_DONE);
   Close(console);set(app,MUIA_Application_Sleep,FALSE);
  }
- if(rc){note("Disk not created. Check free space and the selected DOS source.");return;}
+ if(rc){note("Disk not created. Check free space and the selected DOS source.");return 0;}
  p=&library.p[library.count];dl_profile_default(p);snprintf(p->title,sizeof(p->title),"%s - %s",msdos?"MS-DOS 6.22":"DOSBox DOS 5",FilePart(dest));strcpy(p->image,FilePart(dest));strcpy(p->drive,dest);*PathPart(p->drive)=0;p->system=msdos?2:3;p->category=DL_OS;p->memory=8;p->display=0;
  library.last=library.count++;refresh();
  if(!disk_choices_init())note("Out of memory refreshing disk list.");
  for(i=0;i<disk_count;i++)if(!strcmp(disk_paths[i],dest))break;
  SetAttrs(disk_choice,MUIA_NoNotify,TRUE,MUIA_Cycle_Active,i<disk_count?i:disk_count,TAG_DONE);set(disk_path,MUIA_String_Contents,(ULONG)dest);
- note(save()?"Hard disk ready. Launch it from OS, or open its contents here.":"Disk created; profile could not be saved. Use Save settings.");
+ if(!save()){note("Disk created; profile could not be saved. Use Save settings.");return 0;}
+ note("Hard disk ready. Launch it from Library > OS.");return 1;
 }
 /* A successful Workbench mount also creates a persistent OS library entry.
  * Preserve existing per-image choices (notably DOSBox DOS 5 + image). */
-static int disk_register_os(const char *image,int normal){
+static int disk_register_os(const char *image,int normal,unsigned mode){
  unsigned i;char file[DL_PATH],name[13];struct dl_profile *p;
  for(i=0;i<library.count;i++){
   p=&library.p[i];
+  /* Mount keeps the saved mode. Home needs a bare drive of the requested kind. */
+  if(mode&&(*p->program||p->category!=DL_OS||p->system!=mode))continue;
   if(normal&&p->system==1)break;
   if(p->system>=2&&dl_join(file,sizeof(file),p->drive,p->image)&&(!stricmp(file,image)||same_dir(file,image)))break;
  }
  if(i==library.count){
-  if(!dl_reserve(&library,library.count+1)){note("Disk mounted; program list needs more memory.");return 0;}
+  if(!dl_reserve(&library,library.count+1)){note("Program list needs more memory.");return 0;}
   snprintf(name,sizeof(name),"%s",FilePart((STRPTR)image));
   {unsigned j;for(j=0;name[j];j++)if(name[j]>='a'&&name[j]<='z')name[j]-=32;}
-  if(!normal&&(strlen(FilePart((STRPTR)image))>=sizeof(name)||!dl_image_valid(name))){note("Disk mounted; OS entry needs an 8.3 image filename.");return 0;}
+  if(!normal&&(strlen(FilePart((STRPTR)image))>=sizeof(name)||!dl_image_valid(name))){note("Use an 8.3 image filename for the OS library.");return 0;}
   p=&library.p[i];dl_profile_default(p);p->memory=8;
   snprintf(p->title,sizeof(p->title),"%s",normal?"MS-DOS 6.22":(char*)FilePart((STRPTR)image));
-  strcpy(p->drive,image);*PathPart(p->drive)=0;p->system=normal?1:2;
+  strcpy(p->drive,image);*PathPart(p->drive)=0;p->system=normal?1:mode?mode:2;
   if(!normal)strcpy(p->image,name);
   library.count++;
  }
@@ -115,24 +125,24 @@ static int disk_register_os(const char *image,int normal){
  if(!disk_choices_init())note("Out of memory refreshing disk list.");
  for(i=0;i<disk_count;i++)if(!stricmp(disk_paths[i],image)||same_dir(disk_paths[i],image))break;
  SetAttrs(disk_choice,MUIA_NoNotify,TRUE,MUIA_Cycle_Active,i<disk_count?i:disk_count,TAG_DONE);
- if(!save()){note("Disk mounted; OS entry could not be saved. Use Save settings.");return 0;}
+ if(!save()){note("OS entry could not be saved. Use Save settings.");return 0;}
  return 1;
 }
 static void disk_action(unsigned id){
  char image[DL_PATH],tool[DL_PATH],qt[DL_PATH*2+3],qi[DL_PATH*2+3],cmd[DL_PATH*4+64];const char*root;LONG rc;int normal;
- if(id==ID_DISK_CREATE){disk_create_image();return;}
+ if(id==ID_DISK_CREATE){disk_create_image(val(disk_size,MUIA_Cycle_Active),val(disk_os,MUIA_Cycle_Active));return;}
  if(id==ID_DISK_SELECT){unsigned n=val(disk_choice,MUIA_Cycle_Active);if(n<disk_count){set(disk_path,MUIA_String_Contents,(ULONG)disk_paths[n]);return;}id=ID_DISK_BROWSE;}
- if(id==ID_DISK_BROWSE){if(browse(image,0,0,"Choose a raw hard disk image")){set(disk_path,MUIA_String_Contents,(ULONG)image);SetAttrs(disk_choice,MUIA_NoNotify,TRUE,MUIA_Cycle_Active,disk_count,TAG_DONE);}return;}
+ if(id==ID_DISK_BROWSE){if(disk_browse_image(image,0)){set(disk_path,MUIA_String_Contents,(ULONG)image);SetAttrs(disk_choice,MUIA_NoNotify,TRUE,MUIA_Cycle_Active,disk_count,TAG_DONE);}return;}
  snprintf(image,sizeof(image),"%s",(char*)val(disk_path,MUIA_String_Contents));if(!*image){note("Choose a disk image.");return;}
  if(id==ID_DISKS){*PathPart(image)=0;disk_open_drawer(image);return;}
  if(FindPort("Sixies.ARM.Debug.Owner")){note("Close DOSBox before mounting or ejecting an image.");return;}
  if(id!=ID_EJECT_HD&&!store_selection())return;
  {struct Process*self=(struct Process*)FindTask(NULL);APTR old=self->pr_WindowPtr;self->pr_WindowPtr=(APTR)-1;normal=same_dir(image,disk_paths[0]);self->pr_WindowPtr=old;}root=normal?"DOSHD:":"ZZIMAGE:";
- if(normal&&id!=ID_EJECT_HD&&disk_exists(root)){if(!disk_register_os(image,normal))return;if(id==ID_OPEN_HD)disk_open_drawer(root);else note("MS-DOS disk is already mounted.");return;}
+ if(normal&&id!=ID_EJECT_HD&&disk_exists(root)){if(!disk_register_os(image,normal,0))return;if(id==ID_OPEN_HD)disk_open_drawer(root);else note("MS-DOS disk is already mounted.");return;}
  path(tool,"ZZDosDisk");if(!dl_quote(qt,sizeof(qt),tool)||!dl_quote(qi,sizeof(qi),image))return;
  snprintf(cmd,sizeof(cmd),"%s %s%s%s",qt,id==ID_EJECT_HD?"eject":"mount",normal?"":" ",normal?"":qi);
  set(app,MUIA_Application_Sleep,TRUE);rc=SystemTags(cmd,SYS_Input,0,SYS_Asynch,FALSE,NP_StackSize,32768,TAG_DONE);set(app,MUIA_Application_Sleep,FALSE);
  if(rc){note(rc==10?"Use a raw FAT .IMG disk (32-256 MB), not a VHD container.":"Disk unavailable; close DOSBox and any open disk files.");return;}
- if(id!=ID_EJECT_HD&&!disk_register_os(image,normal))return;
+ if(id!=ID_EJECT_HD&&!disk_register_os(image,normal,0))return;
  if(id==ID_OPEN_HD)disk_open_drawer(root);else note(id==ID_EJECT_HD?"Disk ejected.":"Disk mounted. Available under OS; eject before booting.");
 }

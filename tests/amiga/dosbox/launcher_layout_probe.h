@@ -14,6 +14,20 @@ static int layout_probe(void){
  Object *virt;unsigned page=0;int errors=0;
  struct Window *native=(struct Window*)val(win,MUIA_Window_Window);
  if(!report)return 20;
+ layout_pump();
+ if(active_page!=PAGE_HOME||val(navigation,MUIA_List_Active)!=0||
+    !val(ui_scroll_objects[PAGE_HOME].group,MUIA_ShowMe)||
+    !!val(home_ms,MUIA_Disabled)==home_installed||val(home_size,MUIA_Cycle_Active)!=1)errors++;
+ printf("HOME initial page %u, MS-DOS %s, size %lu\n",active_page,home_installed?"installed":"absent",(unsigned long)val(home_size,MUIA_Cycle_Active));
+ fflush(stdout);Delay(ZZ_UI_CAPTURE_TICKS);
+ for(unsigned i=0;i<DL_CATEGORIES;i++){
+  home_action(ID_HOME_GAMES+i);layout_pump();
+  if(active_page!=PAGE_LOAD||filter_group!=i+1||val(navigation,MUIA_List_Active)!=1)errors++;
+  navigation_show(PAGE_HOME);
+ }
+ home_action(ID_HOME_DRIVES);layout_pump();
+ if(active_page!=PAGE_DISKS)errors++;
+ home_library(0);
  printf("LIMITS %d %d / %d %d\n",native->MinWidth,native->MinHeight,native->MaxWidth,native->MaxHeight);
  printf("LAYOUT screen budget %u x %u compact %d window %u x %u\n",ZZ_UI_TEST_WIDTH,ZZ_UI_TEST_HEIGHT,ui_compact,native->Width,native->Height);
  if(native->Width>ZZ_UI_TEST_WIDTH||native->Height>ZZ_UI_TEST_HEIGHT-20)errors++;
@@ -31,7 +45,7 @@ static int layout_probe(void){
   for(unsigned i=0;i<PAGE_COUNT;i++)if(!!val(ui_scroll_objects[i].group,MUIA_ShowMe)!=(i==page))errors++;
   if(page==PAGE_CPU&&_mwidth(cpu_model)>260)errors++;
   printf("PAGE %u %s viewport %ld x %ld content %lu x %lu\n",page,sections[page],(long)_mwidth(virt),(long)_mheight(virt),(unsigned long)val(virt,MUIA_Virtgroup_Width),(unsigned long)val(virt,MUIA_Virtgroup_Height));
-  if(page==PAGE_LOAD&&((ULONG)_mwidth(virt)<val(virt,MUIA_Virtgroup_Width)||
+  if((page==PAGE_HOME||page==PAGE_LOAD)&&((ULONG)_mwidth(virt)<val(virt,MUIA_Virtgroup_Width)||
      (ULONG)_mheight(virt)<val(virt,MUIA_Virtgroup_Height)))errors++;
   if(_mwidth(virt)<180||_mheight(virt)<100)errors++;
   SetAttrs(virt,MUIA_Virtgroup_Left,10000,MUIA_Virtgroup_Top,10000,TAG_DONE);layout_pump();
@@ -75,6 +89,16 @@ static int layout_probe(void){
      scan_candidate("RAM:TestFixtures","bad&file.com")||scan_candidate("RAM:TestFixtures","large-name.bat"))errors++;
   printf("LIBRARY quick preset, cancel, manage, scan rules checked\n");
  }
+ /* Exercise the actual Home selection without calling the player or saving. */
+ navigation_show(PAGE_HOME);
+ for(unsigned dos=0;dos<=1;dos++){
+  char drive[DL_PATH];path(drive,dos?"Disks":"Drives/C");
+  if(!home_select(dos,drive)){errors++;continue;}
+  unsigned count=library.count;int first=selected;
+  if(!dl_home_prompt(&library.p[first],dos,drive)||!home_select(dos,drive)||
+     library.count!=count||selected!=first)errors++;
+ }
+ printf("HOME standalone DOS profiles selected twice without duplicates\n");
  /* Exercise real MUI resizing, without injecting a held mouse gesture. */
  {const unsigned widths[]={480,608,768};unsigned i;
   for(i=0;i<3;i++){
